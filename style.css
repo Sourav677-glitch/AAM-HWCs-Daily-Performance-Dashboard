@@ -2547,3 +2547,304 @@ color: #ffffff !important;font-size: 11.5px !important;font-weight: 800 !importa
   .report-date{min-width:135px;margin-left:0 !important}
   .report-date span,.report-date strong{font-size:11px !important}
 }
+
+
+/* Updated KPI layout: remove performer cards, show zero-consultation AAM KPI,
+   and reserve more vertical space for the district report table. */
+.kpi-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+}
+.kpi-strip > .kpi-card {
+    min-height: 68px !important;
+    height: auto !important;
+    padding: 8px 10px !important;
+}
+.kpi-strip > .kpi-card strong {
+    font-size: 23px !important;
+    line-height: 1.05 !important;
+}
+.kpi-strip > .kpi-card .kpi-label {
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+    letter-spacing: .35px !important;
+}
+.kpi-zero-aam-card {
+    border-top: 3px solid #dc2626 !important;
+    background: linear-gradient(135deg, #fff8f8, #fff1f2) !important;
+}
+.kpi-zero-aam-card strong {
+    color: #b91c1c !important;
+}
+@media (max-width: 1050px) {
+    .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    .kpi-strip > .kpi-card { min-height: 64px !important; }
+}
+@media (max-width: 720px) {
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .kpi-strip > .kpi-card { min-height: 60px !important; padding: 8px !important; }
+    .kpi-strip > .kpi-card strong { font-size: 20px !important; }
+}
+@media print {
+    .kpi-strip {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 1.2mm !important;
+    }
+    .kpi-strip > .kpi-card {
+        min-height: 9mm !important;
+        height: 9mm !important;
+        padding: 1mm !important;
+    }
+    .kpi-strip > .kpi-card strong { font-size: 7pt !important; }
+    .kpi-strip > .kpi-card .kpi-label { font-size: 5pt !important; }
+}
+
+
+/* Compact vertical KPI rail: keep KPI cards in a narrow column so the
+   district report table gets most of the page width and visible height. */
+.kpi-strip {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 19%) minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+    align-items: stretch !important;
+    gap: 5px 10px !important;
+    padding: 6px 8px !important;
+    margin-bottom: 6px !important;
+}
+.kpi-strip > .kpi-card {
+    grid-column: 1 !important;
+    min-height: 46px !important;
+    height: auto !important;
+    padding: 5px 8px !important;
+    border-radius: 8px !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-content: center !important;
+    align-items: center !important;
+    column-gap: 8px !important;
+    row-gap: 2px !important;
+}
+.kpi-strip > .kpi-card .kpi-label {
+    grid-column: 1 / -1 !important;
+    font-size: 8px !important;
+    line-height: 1.05 !important;
+    margin: 0 !important;
+    letter-spacing: .3px !important;
+}
+.kpi-strip > .kpi-card strong {
+    grid-column: 1 !important;
+    font-size: 17px !important;
+    line-height: 1 !important;
+    overflow-wrap: anywhere !important;
+}
+.kpi-strip > .kpi-card small {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    align-self: center !important;
+    margin: 0 !important;
+    font-size: 7px !important;
+    line-height: 1.05 !important;
+    text-align: right !important;
+    white-space: normal !important;
+}
+.kpi-strip > .kpi-card .kpi-top-list,
+.kpi-strip > .kpi-card .kpi-facility-list {
+    grid-column: 1 / -1 !important;
+}
+.kpi-strip > .kpi-card.kpi-performer-card {
+    min-height: 46px !important;
+}
+.kpi-zero-aam-card {
+    border-top: 2px solid #dc2626 !important;
+}
+@media (max-width: 900px) {
+    .kpi-strip {
+        grid-template-columns: minmax(190px, 26%) minmax(0, 1fr) !important;
+        gap: 5px !important;
+    }
+}
+@media (max-width: 600px) {
+    .kpi-strip {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 5px !important;
+    }
+    .kpi-strip > .kpi-card {
+        grid-column: 1 !important;
+        min-height: 42px !important;
+    }
+}
+@media print {
+    .kpi-strip {
+        display: grid !important;
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 1mm !important;
+        padding: 0 !important;
+        margin-bottom: 1mm !important;
+    }
+    .kpi-strip > .kpi-card {
+        grid-column: auto !important;
+        display: block !important;
+        min-height: 8mm !important;
+        height: 8mm !important;
+        padding: .8mm !important;
+        border-radius: 1mm !important;
+    }
+    .kpi-strip > .kpi-card .kpi-label {
+        font-size: 4.5pt !important;
+        margin-bottom: .4mm !important;
+    }
+    .kpi-strip > .kpi-card strong {
+        display: block !important;
+        font-size: 6.5pt !important;
+    }
+    .kpi-strip > .kpi-card small {
+        display: block !important;
+        font-size: 4pt !important;
+        text-align: left !important;
+        white-space: nowrap !important;
+    }
+}
+
+
+/* ==========================================================================
+   FINAL KPI CARD STYLE — all KPIs match the reference screenshot:
+   rounded white-to-mist card, orange gradient accent bar on the left,
+   small slate label, large bold navy value, small slate sub-text.
+   Laid out as a responsive grid (6 per row on desktop = 2 rows for 12 KPIs).
+   ========================================================================== */
+.kpi-strip {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    gap: 10px !important;
+    padding: 10px !important;
+    margin-bottom: 8px !important;
+    align-items: stretch !important;
+}
+.kpi-strip > .kpi-card {
+    position: relative !important;
+    grid-column: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    min-height: 82px !important;
+    height: auto !important;
+    padding: 11px 14px 11px 18px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(148, 163, 184, .30) !important;
+    background: linear-gradient(135deg, #ffffff 0%, #f5f8fc 100%) !important;
+    box-shadow: 0 4px 14px rgba(15, 35, 65, .08), inset 0 1px 0 rgba(255, 255, 255, .95) !important;
+    overflow: hidden !important;
+    text-align: left !important;
+}
+.kpi-strip > .kpi-card::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 auto 0 0 !important;
+    width: 5px !important;
+    background: linear-gradient(180deg, #f59e0b, #ea580c) !important;
+    opacity: 1 !important;
+}
+.kpi-strip > .kpi-card::after { display: none !important; content: none !important; }
+
+.kpi-strip > .kpi-card .kpi-label {
+    display: block !important;
+    margin: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+    letter-spacing: .5px !important;
+    text-transform: uppercase !important;
+    color: #475569 !important;
+}
+.kpi-strip > .kpi-card strong {
+    display: block !important;
+    margin: 4px 0 3px !important;
+    font-size: 24px !important;
+    line-height: 1.1 !important;
+    font-weight: 900 !important;
+    letter-spacing: -.2px !important;
+    color: #14213d !important;
+    text-shadow: none !important;
+    overflow-wrap: anywhere !important;
+}
+.kpi-strip > .kpi-card small {
+    display: block !important;
+    margin: 0 !important;
+    font-size: 10.5px !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    color: #64748b !important;
+}
+
+/* Colour accents on the value only (structure stays identical) */
+.kpi-strip > .kpi-zone-card strong      { color: #0a8a3a !important; }
+.kpi-strip > .kpi-watch-card strong     { color: #d9480f !important; }
+.kpi-strip > .kpi-zero-aam-card strong  { color: #b91c1c !important; }
+.kpi-strip > .kpi-under10-card strong   { color: #b45309 !important; }
+.kpi-strip > .kpi-zone-card,
+.kpi-strip > .kpi-watch-card,
+.kpi-strip > .kpi-zero-aam-card,
+.kpi-strip > .kpi-under10-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f5f8fc 100%) !important;
+    border-top: 1px solid rgba(148, 163, 184, .30) !important;
+}
+
+.kpi-strip > .kpi-card:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 12px 26px rgba(15, 35, 65, .14) !important;
+}
+
+@media (max-width: 1300px) {
+    .kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 900px) {
+    .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 640px) {
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .kpi-strip > .kpi-card strong { font-size: 20px !important; }
+}
+@media (max-width: 420px) {
+    .kpi-strip { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media print {
+    .kpi-strip {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 1.5mm !important;
+        padding: 0 !important;
+        margin-bottom: 1.5mm !important;
+    }
+    .kpi-strip > .kpi-card {
+        display: flex !important;
+        min-height: 12mm !important;
+        height: auto !important;
+        padding: 1.2mm 1.5mm 1.2mm 2.4mm !important;
+        border-radius: 2.5mm !important;
+    }
+    .kpi-strip > .kpi-card::before { width: 1mm !important; }
+    .kpi-strip > .kpi-card .kpi-label { font-size: 4.5pt !important; }
+    .kpi-strip > .kpi-card strong { font-size: 8pt !important; margin: .6mm 0 !important; }
+    .kpi-strip > .kpi-card small { font-size: 4pt !important; }
+}
+
+/* KPI polish: left-align every line, and fit long district names */
+.kpi-strip > .kpi-card .kpi-label,
+.kpi-strip > .kpi-card strong,
+.kpi-strip > .kpi-card small {
+    align-self: flex-start !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 100% !important;
+}
+#kpiBestSpoke, #kpiBestHub, #kpiBestActiveSpoke, #kpiBestDoctor {
+    font-size: 20px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+.kpi-strip > .kpi-super-card strong,
+#kpiSuperSpeciality { color: #14213d !important; font-size: 24px !important; }

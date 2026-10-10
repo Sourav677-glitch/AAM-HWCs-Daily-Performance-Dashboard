@@ -1391,9 +1391,9 @@ function renderKPI(referredRows = [], receivedRows = []) {
         set("kpiBestActiveSpokeValue", "Highest active AAM percentage");
         set("kpiBestDoctorValue", "Highest doctor availability");
         set("kpiWorstZoneValue", "Worst overall zone ranking");
-        renderTopPerformerList("kpiTopDoctors", []);
-        renderTopPerformerList("kpiTopAAMs", []);
+
         set("kpiAamUnder10", "--");
+        set("kpiAamZeroConsult", "--");
         set("kpiSuperSpeciality", "--");
         set("kpiAamUphcSpoke", "--");
         set("kpiAamPhcSpoke", "--");
@@ -1509,21 +1509,7 @@ function renderKPI(referredRows = [], receivedRows = []) {
             ? `Average overall rank: ${Math.round(worstZone.averageRank)}`
             : "Worst overall zone ranking"
     );
-
-    const topDoctors = aggregateTopPerformers(receivedRows, {
-        facilityFilter: value => startsWithHub(value),
-        fallbackToAllRows: true
-    });
-
-    const topAAMs = aggregateTopPerformers(referredRows, {
-        facilityFilter: value => startsWithSC(value),
-        fallbackToAllRows: false
-    });
-
-    renderTopPerformerList("kpiTopDoctors", topDoctors);
-    renderTopPerformerList("kpiTopAAMs", topAAMs);
-
-    /* AAMs < 10 consultations KPI: count only AAMs with
+/* AAMs < 10 consultations KPI: count only AAMs with
        1-9 completed consultations from Referred Summary where
        Health Facility (B:B) starts with "SC". Zero-consultation AAMs
        are intentionally excluded from this KPI. */
@@ -1554,6 +1540,19 @@ function renderKPI(referredRows = [], receivedRows = []) {
         .length;
 
     set("kpiAamUnder10", formatInt(aamUnder10Count));
+
+    // AAMs with zero consultations = 9,808 operational AAMs minus
+    // distinct AAM/SC facilities with at least one completed consultation.
+    const activeAamFacilities = new Set();
+    (Array.isArray(referredRows) ? referredRows : []).forEach(row => {
+        const facility = String(getField(row, [
+            "Health Facility", "Facility", "HealthFacility"
+        ]) ?? "").trim();
+        if (!startsWithSC(facility) || getCompleted(row) <= 0) return;
+        activeAamFacilities.add(normalizeText(facility));
+    });
+    const activeAamCount = activeAamFacilities.size;
+    set("kpiAamZeroConsult", formatInt(Math.max(0, 9808 - activeAamCount)));
 
     /* Super Speciality KPI: single total count from Received Summary.
        District = KOLKATA; column B / Health Facility is used for exclusions.
@@ -2103,6 +2102,7 @@ function resetApplication() {
     resetKpi("kpiBestDoctor", "--");
     resetKpi("kpiWorstZone", "--");
     resetKpi("kpiAamUnder10", "--");
+    resetKpi("kpiAamZeroConsult", "--");
     resetKpi("kpiActiveDoctorsToday", "--");
     const superReset = document.getElementById("kpiSuperSpeciality");
     if (superReset) superReset.innerHTML = '<span class="kpi-empty">Generate report to view</span>';
