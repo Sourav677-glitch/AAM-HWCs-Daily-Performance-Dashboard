@@ -16,7 +16,7 @@
    12. Composite Score = average of the four ranks.
    13. Overall Rank = ascending rank of Composite Score.
    14. Report is automatically sorted by Overall Rank.
-   15. Rank colours: 1-10 green, 11-21 peach, 22-28 red.
+   15. Rank colours: 1-10 green, 11-20 peach, 21-28 red.
    ========================================================== */
 
 "use strict";
@@ -176,6 +176,10 @@ document.addEventListener("DOMContentLoaded", () => {
         autoSelectReportDate(file);
     });
 
+    document.getElementById("file3").addEventListener("change", e => {
+        showFileName("file3Name", e.target.files[0]);
+    });
+
     document.getElementById("generateBtn").addEventListener("click", generateReport);
     document.getElementById("resetBtn").addEventListener("click", resetApplication);
 
@@ -187,6 +191,8 @@ document.addEventListener("DOMContentLoaded", () => {
     bindClick("pdfBtn", exportPDF);
     bindClick("excelBtn", exportExcel);
     bindClick("pngBtn", exportPNG);
+    bindClick("specPdfBtn", exportSpecialistPDF);
+    bindClick("specPngBtn", exportSpecialistPNG);
     bindClick("followUpBtn", toggleFollowUpAnalytics);
     bindClick("followUpClose", hideFollowUpAnalytics);
 });
@@ -359,6 +365,7 @@ async function generateReport() {
 
     const referredFile = document.getElementById("file1").files[0];
     const receivedFile = document.getElementById("file2").files[0];
+    const specialistFile = document.getElementById("file3").files[0];
 
     if (!referredFile || !receivedFile) {
         setStatus(
@@ -377,6 +384,8 @@ async function generateReport() {
             readExcelFile(receivedFile)
         ]);
 
+        const specialistBook = specialistFile ? await readExcelFile(specialistFile) : null;
+        APP.specialistRows = specialistBook ? specialistBook.primary : [];
         const referredRows = referredBook.primary;
         const receivedRows = receivedBook.primary;
 
@@ -428,6 +437,8 @@ async function generateReport() {
         setButtonDisabled("pdfBtn", false);
         setButtonDisabled("excelBtn", false);
         setButtonDisabled("pngBtn", false);
+        setButtonDisabled("specPdfBtn", false);
+        setButtonDisabled("specPngBtn", false);
         setButtonDisabled("followUpBtn", false);
 
         setStatus(
@@ -1164,6 +1175,7 @@ function renderReport(rows, referredRows = [], receivedRows = []) {
     renderSummary();
     renderKPI(referredRows, receivedRows);
     renderFollowUpAnalytics(referredRows, receivedRows);
+    renderSpecialistDistrictReport(referredRows, receivedRows);
 }
 
 /* ==========================================================
@@ -1203,6 +1215,144 @@ function hideFollowUpAnalytics() {
     }
 }
 
+/* Independent specialist table: reads the optional ConsultationStatusReport_export workbook.
+   Every detail row is one consultation; DO NOT use the Referred/Received summary here. */
+const SPECIALIST_HUBS = ['HUB CARDIOLOGY','HUB GASTROENTEROLOGY','HUB NEPHROLOGY',
+    'HUB OBSTETRICS','HUB ONCOLOGY','HUB PAEDIATRICS','HUB PSYCHIATRY',
+    'HUB SSKM NEUROLOGY','HUB TUBERCULOSIS'];
+const SPECIALIST_DISTRICTS = [
+    'BIRBHUM','Bishnupur','Darjeeling GTA','Darjeeling SMP','JHARGRAM','KALIMPONG',
+    'KOLKATA','MALDAH','MEDINIPUR EAST','PURULIA','SOUTH 24 PARAGANAS',
+    'DINAJPUR UTTAR','MURSHIDABAD','Rampurhat HD','ALIPURDUAR','Nandigram HD',
+    'NORTH 24 PARAGANAS','HOWRAH','MEDINIPUR WEST','Diamond Harbour HD',
+    'HOOGHLY','JALPAIGURI','DINAJPUR DAKSHIN','PURBA BARDHAMAN',
+    'COOCHBEHAR','Basirhat HD','BANKURA','NADIA','PASCHIM BARDHAMAN'
+];
+function specialistDistrictKey(raw) {
+    const v = normalizeDistrictKey(raw);
+    const aliases = {
+        '24PARAGANASNORTH':'NORTH24PARAGANAS', '24PARAGANASSOUTH':'SOUTH24PARAGANAS', BISHNUPURHD:'BISHNUPUR', RAMPURHAT:'RAMPURHATHD',
+        BASIRHAT:'BASIRHATHD', NANDIGRAM:'NANDIGRAMHD',
+        DIAMONDHARBOUR:'DIAMONDHARBOURHD', DIAMONDHARBOR:'DIAMONDHARBOURHD',
+        DAKSHINDINAJPUR:'DINAJPURDAKSHIN', UTTARDINAJPUR:'DINAJPURUTTAR',
+        MALDA:'MALDAH', HOOGHLY:'HOOGHLY', HOOGLY:'HOOGHLY',
+        PURBAMEDINIPORE:'MEDINIPUREAST', PASCHIMMEDINIPORE:'MEDINIPURWEST',
+        PURBAMEDINIPUR:'MEDINIPUREAST', PASCHIMMEDINIPUR:'MEDINIPURWEST',
+        SOUTH24PARGANAS:'SOUTH24PARAGANAS', NORTH24PARGANAS:'NORTH24PARAGANAS',
+        PURBABARDHAMAN:'PURBABARDHAMAN', PASCHIMBARDHAMAN:'PASCHIMBARDHAMAN'
+    };
+    return aliases[v] || v;
+}
+function specialistHubIndex(row) {
+    // Only the actual receiving HUB facility qualifies. The generic Speciality
+    // field can also describe ordinary district HUB consultations.
+    const facility = normalizeText(getField(row, ['To Health Facility','Receiving Facility','Hub Name']));
+    return SPECIALIST_HUBS.findIndex(hub => normalizeText(hub) === facility);
+}
+
+function computeSpecialistData() {
+    // District allocations follow the COUNTIFS criteria in the supplied
+    // "WB Telemedicine Superspecailist daywise report" workbook (02NOV).
+    // Cardiology uses the From District and dedicated health-district split;
+    // the other specialities additionally use From Health Facility patterns.
+    const rules = [
+        ['NORTH 24 PARAGANAS','24 PARAGANAS NORTH','NPR'],
+        ['SOUTH 24 PARAGANAS','24 PARAGANAS SOUTH','SPR'],
+        ['ALIPURDUAR','ALIPURDUAR','ALIPURDUAR'],
+        ['BANKURA','BANKURA','BANKURA'],
+        ['Basirhat HD','24 PARAGANAS NORTH','BASIRHAT'],
+        ['BIRBHUM','BIRBHUM','BIRBHUM'],
+        ['Bishnupur','BANKURA','BSNPR'],
+        ['COOCHBEHAR','COOCHBEHAR','COOCH BEHAR'],
+        ['Darjeeling GTA','DARJEELING','DARJEELING GTA'],
+        ['Darjeeling SMP','DARJEELING','DARJEELING SMP'],
+        ['Diamond Harbour HD','24 PARAGANAS SOUTH','DIAMOND HARBOUR'],
+        ['DINAJPUR DAKSHIN','DINAJPUR DAKSHIN','DAKSHIN DINAJPUR'],
+        ['DINAJPUR UTTAR','DINAJPUR UTTAR','UTTAR DINAJPUR'],
+        ['HOOGHLY','HOOGHLY','HOOGHLY'],
+        ['HOWRAH','HOWRAH','HOWRAH'],
+        ['JALPAIGURI','JALPAIGURI','JALPAIGURI'],
+        ['JHARGRAM','JHARGRAM','JHARGRAM'],
+        ['KALIMPONG','KALIMPONG','KALIMPONG'],
+        ['KOLKATA','KOLKATA','KOLKATA'],
+        ['MALDAH','MALDAH','MALDA'],
+        ['MEDINIPUR EAST','MEDINIPUR EAST','PURBA MEDINIPUR'],
+        ['MEDINIPUR WEST','MEDINIPUR WEST','PASCHIM MEDINIPUR'],
+        ['MURSHIDABAD','MURSHIDABAD','MURSHIDABAD'],
+        ['NADIA','NADIA','NADIA'],
+        ['Nandigram HD','MEDINIPUR EAST','NANDIGRAM'],
+        ['PASCHIM BARDHAMAN','PASCHIM BARDHAMAN','PASCHIM BARDHAMAN'],
+        ['PURBA BARDHAMAN','PURBA BARDHAMAN','PURBA BARDHAMAN'],
+        ['PURULIA','PURULIA','PURULIA'],
+        ['Rampurhat HD','BIRBHUM','RAMPURHAT']
+    ];
+    const totals = new Map(SPECIALIST_DISTRICTS.map(d => [specialistDistrictKey(d),
+        {district:d,values:Array(9).fill(0)}]));
+    const sourceDistrictKey = value => normalizeText(value).replace(/\s+/g, ' ').trim();
+    const matches = (source, pattern) => source.includes(pattern);
+    (APP.specialistRows || []).forEach(row => {
+        const index = specialistHubIndex(row);
+        if (index < 0) return;
+        const rawDistrict = sourceDistrictKey(getField(row, ['From District']));
+        const district = rawDistrict === 'MALDA' ? 'MALDAH' : rawDistrict;
+        const facility = sourceDistrictKey(getField(row, ['From Health Facility']));
+        if (index === 0) {
+            // Cardiology: district totals, with the separate HDs carved out
+            // exactly as in the reference workbook's cardiology formulas.
+            let target = district;
+            if (district === '24 PARAGANAS NORTH') {
+                target = facility.startsWith('BASIRHAT') ? 'Basirhat HD' : 'NORTH 24 PARAGANAS';
+            } else if (district === '24 PARAGANAS SOUTH') {
+                target = facility.startsWith('DIAMOND HARBOUR') || facility.startsWith('KAKDWIP')
+                    ? 'Diamond Harbour HD' : 'SOUTH 24 PARAGANAS';
+            } else if (district === 'BANKURA') {
+                target = facility.startsWith('BISHNUPUR') ? 'Bishnupur' : 'BANKURA';
+            } else if (district === 'BIRBHUM') {
+                target = facility.startsWith('RAMPURHAT') ? 'Rampurhat HD' : 'BIRBHUM';
+            } else if (district === 'DARJEELING') {
+                target = facility.startsWith('DARJEELING GTA') ? 'Darjeeling GTA' : 'Darjeeling SMP';
+            } else if (district === 'MEDINIPUR EAST') {
+                target = facility.startsWith('NANDIGRAM') ? 'Nandigram HD' : 'MEDINIPUR EAST';
+            }
+            const entry = totals.get(specialistDistrictKey(target));
+            if (entry) entry.values[index]++;
+            return;
+        }
+        // Non-cardiology: preserve the reference workbook's facility-based
+        // allocation, including its separate health-district naming rules.
+        for (const [name, sourceDistrict, pattern] of rules) {
+            if (district !== sourceDistrict) continue;
+            if ((index === 7 && name !== 'Diamond Harbour HD') || (index === 7 && name === 'Diamond Harbour HD' && facility.startsWith('DIAMOND')) || (index !== 7 && (sourceDistrict === 'MALDAH'
+                ? (matches(facility, 'MALDA') || matches(facility, 'MALDAH'))
+                : matches(facility, pattern)))) {
+                const entry = totals.get(specialistDistrictKey(name));
+                if (entry) entry.values[index]++;
+            }
+        }
+    });
+    const sorted = [...totals.values()].sort((a,b) =>
+        a.values.reduce((x,y)=>x+y,0) - b.values.reduce((x,y)=>x+y,0) ||
+        a.district.localeCompare(b.district));
+    const grand = Array(9).fill(0);
+    const rows = sorted.map(entry => {
+        const sum = entry.values.reduce((x,y,j)=>{grand[j]+=y;return x+y;},0);
+        return { district: entry.district, values: entry.values, sum };
+    });
+    return { rows, grand, grandTotal: grand.reduce((x,y)=>x+y,0) };
+}
+
+function renderSpecialistDistrictReport() {
+    const body = document.getElementById('specialistBody');
+    const foot = document.getElementById('specialistFooter');
+    if (!body || !foot) return;
+    const data = computeSpecialistData();
+    body.innerHTML = data.rows.map((entry,i) =>
+        `<tr><td>${i+1}</td><td>${escapeHtml(entry.district)}</td>${entry.values.map(v=>`<td class="${Number(v) === 0 ? 'specialist-zero' : 'specialist-nonzero'}">${formatInt(v)}</td>`).join('')}<td class="specialist-total ${entry.sum === 0 ? 'specialist-total-zero' : 'specialist-total-positive'}">${formatInt(entry.sum)}</td></tr>`
+    ).join('');
+    foot.innerHTML = `<tr><td colspan="2">Grand Total</td>${data.grand.map(v=>`<td>${formatInt(v)}</td>`).join('')}<td>${formatInt(data.grandTotal)}</td></tr>`;
+    const date = document.getElementById('specialistDate');
+    if (date) date.textContent = `REPORT FOR ${formatLongDate(APP.reportDate)} | 5PM`;
+}
 function renderFollowUpAnalytics(referredRows = [], receivedRows = []) {
     const zeroData = (APP.rows || [])
         .map(row => ({
@@ -1234,6 +1384,71 @@ function renderFollowUpAnalytics(referredRows = [], receivedRows = []) {
     setFollowUpTotal("followupZeroTotal", zeroData);
     setFollowUpTotal("followupLowTotal", lowData);
     setFollowUpTotal("followupSuperTotal", superData);
+
+    // The five new KPI series use the identical aggregated per-AAM
+    // consultation buckets as the existing "AAMs < 10" KPI.
+    const exactCountSeries = buildExactConsultationAAMData(referredRows);
+    for (let consultations = 1; consultations <= 5; consultations++) {
+        const series = exactCountSeries[consultations];
+        renderFollowUpBarChart(`followupCount${consultations}Chart`, series, {
+            empty: `No AAMs with exactly ${consultations} completed consultations.`,
+            barClass: `bar-count-${consultations}`
+        });
+        setFollowUpTotal(`followupCount${consultations}Total`, series);
+    }
+}
+
+/**
+ * Shared with the existing AAMs <10 KPI: an AAM is identified by the
+ * normalized source District + User + SC Health Facility combination.
+ * Multiple source rows for that AAM are summed using Completed only.
+ * Do not count raw consultation rows as separate AAMs.
+ */
+function buildAAMConsultationKPIBuckets(referredRows) {
+    const buckets = new Map();
+    (Array.isArray(referredRows) ? referredRows : []).forEach(row => {
+        const facility = String(getField(row, [
+            "Health Facility", "Facility", "HealthFacility"
+        ]) ?? "").trim();
+        if (!startsWithSC(facility)) return;
+
+        const district = String(getField(row, [
+            "District", "District Name"
+        ]) ?? "").trim();
+        const person = String(getField(row, [
+            "User", "User Name", "AAM", "AAM Name", "Name", "Provider"
+        ]) ?? "").trim();
+        if (!district || !person) return;
+
+        const key = `${normalizeDistrictKey(district)}||${normalizePerson(person) || normalizeText(person)}||${normalizeText(facility)}`;
+        const completed = getCompleted(row);
+        const existing = buckets.get(key);
+        if (existing) existing.consultations += completed;
+        else buckets.set(key, {
+            district: resolveReferredDistrict(facility.toUpperCase(), district),
+            consultations: completed
+        });
+    });
+    return [...buckets.values()];
+}
+
+function buildExactConsultationAAMData(referredRows) {
+    const counts = Array.from({ length: 6 }, () => new Map());
+    const knownDistricts = new Set(DISTRICTS.map(d => normalizeDistrictKey(d.district)));
+
+    buildAAMConsultationKPIBuckets(referredRows).forEach(item => {
+        const completed = item.consultations;
+        const districtKey = normalizeDistrictKey(item.district);
+        if (!Number.isInteger(completed) || completed < 1 || completed > 5) return;
+        if (!knownDistricts.has(districtKey)) return;
+        counts[completed].set(districtKey, (counts[completed].get(districtKey) || 0) + 1);
+    });
+
+    // Include all 28 reporting districts in every KPI (show 0 when absent).
+    return counts.map((districtCounts, n) => n === 0 ? [] : DISTRICTS.map(d => ({
+        district: d.district,
+        value: districtCounts.get(normalizeDistrictKey(d.district)) || 0
+    })).sort((a, b) => b.value - a.value || a.district.localeCompare(b.district)));
 }
 
 function setFollowUpTotal(id, data) {
@@ -1783,6 +1998,7 @@ function startLiveClock() {
    STATE TOTAL FOOTER
    ========================================================== */
 
+
 function renderStateFooter(rows) {
 
     const footer = document.getElementById("reportFooter");
@@ -1882,8 +2098,8 @@ function renderSummary() {
    RANK COLOUR
    Exact representation requested:
    1–10 green
-   11–21 peach
-   22–28 red
+   11–20 peach
+   21–28 red
    ========================================================== */
 
 function getRankClass(rank) {
@@ -1892,11 +2108,11 @@ function getRankClass(rank) {
         return "rank-green";
     }
 
-    if (rank >= 11 && rank <= 21) {
+    if (rank >= 11 && rank <= 20) {
         return "rank-orange";
     }
 
-    if (rank >= 22) {
+    if (rank >= 21) {
         return "rank-red";
     }
 
@@ -2067,6 +2283,14 @@ function resetApplication() {
     document.getElementById("file1").value = "";
     document.getElementById("file2").value = "";
 
+    document.getElementById("file3").value = "";
+    document.getElementById("file3Name").textContent = "No file selected";
+    APP.specialistRows = [];
+    const specBodyReset = document.getElementById("specialistBody");
+    const specFootReset = document.getElementById("specialistFooter");
+    if (specBodyReset) specBodyReset.innerHTML = "";
+    if (specFootReset) specFootReset.innerHTML = "";
+
     document.getElementById("file1Name").textContent =
         "No file selected";
 
@@ -2081,7 +2305,9 @@ function resetApplication() {
     [
         "pdfBtn",
         "excelBtn",
-        "pngBtn"
+        "pngBtn",
+        "specPdfBtn",
+        "specPngBtn"
     ].forEach(id => setButtonDisabled(id, true));
     setButtonDisabled("followUpBtn", true);
     hideFollowUpAnalytics();
@@ -2419,11 +2645,11 @@ function exportExcel() {
 
                 if (!isTotal) {
                     if (overallRank >= 1 && overallRank <= 10) fill = fills.rankGreen;
-                    else if (overallRank >= 11 && overallRank <= 21) fill = fills.rankPeach;
+                    else if (overallRank >= 11 && overallRank <= 20) fill = fills.rankPeach;
                     else fill = fills.rankRed;
 
                     /* Red-ranked row content remains white, as in the portal. */
-                    if (overallRank >= 22) fontColor = "FFFFFF";
+                    if (overallRank >= 21) fontColor = "FFFFFF";
                 }
 
                 cell.s = {
@@ -2501,6 +2727,7 @@ function exportExcel() {
 
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Daily Performance Report");
+        XLSX.utils.book_append_sheet(wb, buildSpecialistSheet(), "Super Specialist Report");
 
         const date = compactDate(APP.reportDate);
         XLSX.writeFile(
@@ -2519,71 +2746,197 @@ function exportExcel() {
 }
 
 /* ==========================================================
+   EXCEL — SUPER SPECIALIST SHEET (same colour coding as the report)
+   hub cells: 0 = light pink / red text, >0 = white
+   Grand Total column: 0 = light pink, >0 = light blue
+   ========================================================== */
+
+function buildSpecialistSheet() {
+    const data = computeSpecialistData();
+    const heads = ["Sl. No.", "District", ...SPECIALIST_HUBS, "Grand Total"];
+    const lastCol = heads.length - 1;
+    const title = "Telemedicine :: Super Specialist Consultation District-wise breakup";
+    const dateText = `REPORT FOR ${formatLongDate(APP.reportDate)} | 5PM`;
+
+    const aoa = [];
+    const titleRow = Array(heads.length).fill("");
+    titleRow[0] = title;
+    titleRow[lastCol - 1] = dateText;
+    aoa.push(titleRow);
+    aoa.push(heads);
+    data.rows.forEach((r, i) => aoa.push([i + 1, r.district, ...r.values, r.sum]));
+    aoa.push(["Grand Total", "", ...data.grand, data.grandTotal]);
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    const lastRow = aoa.length - 1;
+
+    const thin = { style: "thin", color: { rgb: "000000" } };
+    const border = { top: thin, bottom: thin, left: thin, right: thin };
+    const centre = { horizontal: "center", vertical: "center", wrapText: true };
+    const fill = rgb => ({ patternType: "solid", fgColor: { rgb } });
+
+    for (let r = 0; r <= lastRow; r++) {
+        for (let c = 0; c <= lastCol; c++) {
+            const ref = XLSX.utils.encode_cell({ r, c });
+            if (!ws[ref]) ws[ref] = { t: "s", v: "" };
+            const cell = ws[ref];
+            const v = Number(cell.v);
+
+            if (r === 0) {
+                cell.s = {
+                    fill: fill("D9D9D9"),
+                    font: { bold: true, italic: c === 0, sz: c === 0 ? 16 : 12, color: { rgb: "000000" } },
+                    alignment: { horizontal: c === 0 ? "left" : "right", vertical: "center" },
+                    border
+                };
+            } else if (r === 1) {
+                cell.s = {
+                    fill: fill("BFE3F2"),
+                    font: { bold: true, sz: 12, color: { rgb: "000000" } },
+                    alignment: centre,
+                    border
+                };
+            } else if (r === lastRow) {
+                cell.s = {
+                    fill: fill("BFE3F2"),
+                    font: { bold: true, sz: 13, color: { rgb: "000000" } },
+                    alignment: centre,
+                    border
+                };
+            } else if (c === 0) {
+                cell.s = { fill: fill("FFFFFF"), font: { bold: true, sz: 12 }, alignment: centre, border };
+            } else if (c === 1) {
+                cell.s = { fill: fill("F8F8F8"), font: { bold: true, sz: 12 }, alignment: { horizontal: "left", vertical: "center" }, border };
+            } else if (c === lastCol) {
+                cell.s = {
+                    fill: fill(v === 0 ? "FAC9CE" : "BFE3F2"),
+                    font: { bold: true, sz: 12, color: { rgb: v === 0 ? "A40013" : "000000" } },
+                    alignment: centre,
+                    border
+                };
+            } else {
+                cell.s = {
+                    fill: fill(v === 0 ? "FAC9CE" : "FFFFFF"),
+                    font: { bold: true, sz: 12, color: { rgb: v === 0 ? "A40013" : "000000" } },
+                    alignment: centre,
+                    border
+                };
+            }
+        }
+    }
+
+    ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: lastCol - 2 } },
+        { s: { r: 0, c: lastCol - 1 }, e: { r: 0, c: lastCol } },
+        { s: { r: lastRow, c: 0 }, e: { r: lastRow, c: 1 } }
+    ];
+    ws["!cols"] = [
+        { wch: 8 }, { wch: 26 },
+        ...SPECIALIST_HUBS.map(() => ({ wch: 16 })),
+        { wch: 14 }
+    ];
+    ws["!rows"] = aoa.map((_, i) => ({ hpt: i === 0 ? 30 : i === 1 ? 44 : 24 }));
+    ws["!freeze"] = { xSplit: 0, ySplit: 2 };
+    ws["!views"] = [{ state: "frozen", ySplit: 2 }];
+    return ws;
+}
+
+/* ==========================================================
    PNG EXPORT
    ========================================================== */
 
-async function buildExportCanvas() {
+async function buildExportCanvas(options = {}) {
     const source = document.getElementById("reportPaper");
     if (!source) throw new Error("Report section not found.");
+
+    // options.mode  : "png" (default) | "pdf" (larger fonts for readability)
+    // options.show  : optional list of selectors; only those top-level blocks of
+    //                 the report are rendered (used to build one PDF page each).
+    const mode = options.mode || "png";
+    const show = Array.isArray(options.show) ? options.show : null;
+    const exportWidth = options.width || (mode === "pdf" ? 1500 : Math.max(source.scrollWidth, 1500));
 
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     const clone = source.cloneNode(true);
-    clone.classList.add("export-capture");
+    clone.classList.add("export-capture", "export-tight");
+    if (mode === "pdf") clone.classList.add("export-pdf");
     clone.id = "reportPaperExport";
 
     const wrapper = document.createElement("div");
-    wrapper.className = "export-capture";
-    wrapper.style.position = "fixed";
-    wrapper.style.left = "-100000px";
-    wrapper.style.top = "0";
-    wrapper.style.width = `${Math.max(source.scrollWidth, 1500)}px`;
-    wrapper.style.maxWidth = "none";
-    wrapper.style.background = "#fff";
-    wrapper.style.overflow = "visible";
+    wrapper.className = "export-capture export-wrapper";
+    wrapper.style.cssText =
+        `position:fixed;left:-100000px;top:0;width:${exportWidth}px;max-width:none;` +
+        "background:#fff;overflow:visible;padding:0;margin:0;border:0;";
     wrapper.appendChild(clone);
     document.body.appendChild(wrapper);
 
-    // Force the clone to expose every scrollable area and preserve the
-    // dashboard report typography. The Follow-up section is intentionally
-    // omitted from the normal report export unless it was opened by the user.
-    clone.querySelectorAll(".table-scroll, .kpi-facility-list, .followup-bars").forEach(el => {
+    // Expose every scrollable area so nothing is clipped.
+    clone.querySelectorAll(".table-scroll, .specialist-table-scroll, .kpi-facility-list, .followup-bars").forEach(el => {
         el.style.overflow = "visible";
         el.style.maxHeight = "none";
         el.style.height = "auto";
     });
-
     clone.querySelectorAll(".report-paper, .kpi-strip, .kpi-card").forEach(el => {
         el.style.overflow = "visible";
     });
 
-    // Give the export clone a deterministic width so html2canvas never
-    // captures only the visible viewport portion of the report.
+    // Keep only the requested blocks (one PDF page = one set of blocks).
+    if (show) {
+        Array.from(clone.children).forEach(child => {
+            if (!show.some(sel => child.matches(sel))) child.style.setProperty("display", "none", "important");
+        });
+    }
+
+    // The Follow-up analytics block is never part of the normal export.
+    const follow = clone.querySelector(".followup-analytics");
+    if (follow) follow.style.setProperty("display", "none", "important");
+
     clone.style.width = "100%";
     clone.style.maxWidth = "none";
     clone.style.transform = "none";
 
+    const visible = Array.from(clone.children).filter(el => getComputedStyle(el).display !== "none");
+    if (visible.length) {
+        visible[0].style.marginTop = "0";
+        visible[visible.length - 1].style.marginBottom = "0";
+    }
+
     await new Promise(resolve => requestAnimationFrame(resolve));
 
-    const width = Math.ceil(clone.scrollWidth);
-    const height = Math.ceil(clone.scrollHeight);
+    // Crop exactly to the visible content: no trailing white band.
+    const cloneRect = clone.getBoundingClientRect();
+    const lastRect = visible.length
+        ? visible[visible.length - 1].getBoundingClientRect()
+        : cloneRect;
+    const width = Math.ceil(Math.max(clone.scrollWidth, cloneRect.width));
+    const height = Math.ceil(lastRect.bottom - cloneRect.top);
 
-    const canvas = await html2canvas(clone, {
-        scale: 3,
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: "#ffffff",
-        logging: false,
-        imageTimeout: 20000,
-        width,
-        height,
-        windowWidth: width,
-        windowHeight: height,
-        scrollX: 0,
-        scrollY: 0
-    });
+    const targetLongSide = options.targetLongSide || 3600;
+    const maxArea = options.maxArea || 90000000;
+    let renderScale = targetLongSide / Math.max(width, height);
+    renderScale = Math.min(renderScale, Math.sqrt(maxArea / (width * height)));
+    renderScale = Math.max(2, Math.min(renderScale, 8));
 
-    wrapper.remove();
+    let canvas;
+    try {
+        canvas = await html2canvas(clone, {
+            scale: renderScale,
+            useCORS: true,
+            allowTaint: false,
+            backgroundColor: "#ffffff",
+            logging: false,
+            imageTimeout: 20000,
+            width,
+            height,
+            windowWidth: width,
+            windowHeight: height,
+            scrollX: 0,
+            scrollY: 0
+        });
+    } finally {
+        wrapper.remove();
+    }
     return canvas;
 }
 
@@ -2591,19 +2944,22 @@ async function buildExportCanvas() {
    PNG EXPORT
    ========================================================== */
 
-async function exportPNG() {
+const MAIN_REPORT_BLOCKS = [".report-head", ".kpi-strip", ".table-scroll", ".state-summary", ".report-footer-note"];
+const SPECIALIST_REPORT_BLOCKS = [".specialist-report", ".report-footer-note"];
+
+async function exportPNG(event, blocks = MAIN_REPORT_BLOCKS, suffix = "West_Bengal_AAM_HWC_Performance_Report", label = "PNG report") {
     if (!APP.generated) return;
 
     try {
-        setLoading(true, "Preparing complete high-resolution PNG report...");
+        setLoading(true, `Preparing complete high-resolution ${label}...`);
 
-        const canvas = await buildExportCanvas();
+        const canvas = await buildExportCanvas({ mode: "png", show: blocks, targetLongSide: 9000, maxArea: 90000000 });
         const link = document.createElement("a");
-        link.download = `${compactDate(APP.reportDate)}_West_Bengal_AAM_HWC_Performance_Report.png`;
+        link.download = `${compactDate(APP.reportDate)}_${suffix}.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
 
-        setStatus("Complete high-resolution PNG exported with all KPIs and report rows visible.", "success");
+        setStatus(`${label} exported (high-resolution PNG).`, "success");
     } catch (error) {
         console.error(error);
         setStatus(`PNG export failed: ${error.message}`, "error");
@@ -2613,48 +2969,53 @@ async function exportPNG() {
 }
 
 /* ==========================================================
-   PDF EXPORT — COMPLETE REPORT / SINGLE A4 LANDSCAPE PAGE
+   PDF EXPORT — COMPLETE REPORT / SINGLE PAGE
    ========================================================== */
 
-async function exportPDF() {
+function exportSpecialistPNG() {
+    return exportPNG(null, SPECIALIST_REPORT_BLOCKS, "West_Bengal_Super_Specialist_Consultation_Report", "Super Specialist PNG report");
+}
+
+function exportSpecialistPDF() {
+    return exportPDF(null, SPECIALIST_REPORT_BLOCKS, "West_Bengal_Super_Specialist_Consultation_Report", "Super Specialist PDF report");
+}
+
+async function exportPDF(event, blocks = MAIN_REPORT_BLOCKS, suffix = "West_Bengal_AAM_HWC_Performance_Report", label = "PDF report") {
     if (!APP.generated) return;
 
     try {
-        setLoading(true, "Preparing complete A4 landscape PDF report...");
+        setLoading(true, `Preparing single-page ${label}...`);
 
-        const canvas = await buildExportCanvas();
         const { jsPDF } = window.jspdf;
 
+        // Everything (KPIs, performance table, notes, super specialist table and
+        // footer) is rendered as ONE block and placed on ONE page.
+        const canvas = await buildExportCanvas({
+            mode: "pdf",
+            show: blocks,
+            targetLongSide: 6000,
+            maxArea: 60000000
+        });
+
+        // Page width = A4 landscape width (297 mm); height follows the content so the
+        // whole report stays on a single page with no extra white space.
+        const pageWidth = 297;
+        const pageHeight = pageWidth * canvas.height / canvas.width;
+
         const pdf = new jsPDF({
-            orientation: "landscape",
+            orientation: pageWidth >= pageHeight ? "landscape" : "portrait",
             unit: "mm",
-            format: "a4",
+            format: [pageWidth, pageHeight],
             compress: true,
             putOnlyUsedFonts: true
         });
 
-        const pageWidth = 297;
-        const pageHeight = 210;
-        const margin = 2;
-        const maxWidth = pageWidth - margin * 2;
-        const maxHeight = pageHeight - margin * 2;
-        const ratio = canvas.width / canvas.height;
+        const image = canvas.toDataURL("image/jpeg", 0.95);
+        pdf.addImage(image, "JPEG", 0, 0, pageWidth, pageHeight, undefined, "FAST");
 
-        let width = maxWidth;
-        let height = width / ratio;
-        if (height > maxHeight) {
-            height = maxHeight;
-            width = height * ratio;
-        }
+        pdf.save(`${compactDate(APP.reportDate)}_${suffix}.pdf`);
 
-        const x = (pageWidth - width) / 2;
-        const y = (pageHeight - height) / 2;
-        const image = canvas.toDataURL("image/jpeg", 0.985);
-
-        pdf.addImage(image, "JPEG", x, y, width, height, undefined, "FAST");
-        pdf.save(`${compactDate(APP.reportDate)}_West_Bengal_AAM_HWC_Performance_Report.pdf`);
-
-        setStatus("Complete report exported to one A4 landscape page with all KPIs and 28 districts visible.", "success");
+        setStatus(`${label} exported as a single page.`, "success");
     } catch (error) {
         console.error(error);
         setStatus(`PDF export failed: ${error.message}`, "error");

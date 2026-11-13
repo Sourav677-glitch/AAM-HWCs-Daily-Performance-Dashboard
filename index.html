@@ -88,6 +88,11 @@
                 <div class="selected-file" id="file2Name">No file selected</div>
             </div>
         </div>
+        <div class="upload-card">
+            <div class="step">03</div>
+            <div class="upload-description"><div class="upload-icon">🩺</div><div><h2>Super Specialist Consultation Details</h2><p>Upload ConsultationStatusReport_export Excel (individual consultation records)</p></div></div>
+            <div class="upload-control"><label for="file3">Choose Excel File</label><input type="file" id="file3" accept=".xlsx,.xls,.xlsm,.csv"><div class="selected-file" id="file3Name">No file selected</div></div>
+        </div>
 
     </section>
 
@@ -118,6 +123,14 @@
             🖼 Export PNG
         </button>
 
+        <button class="btn btn-danger" id="specPdfBtn" disabled>
+            📄 Super Specialist PDF
+        </button>
+
+        <button class="btn btn-secondary btn-png" id="specPngBtn" disabled>
+            🖼 Super Specialist PNG
+        </button>
+
         <button class="btn btn-followup" id="followUpBtn" disabled>
             📊 Follow-up needed
         </button>
@@ -140,8 +153,8 @@
             <!-- UPHC-style report header -->
             <div class="report-head">
                 <div>
-                    <div class="report-kicker">TELEMEDICINE • AAM-HWCs</div>
-                    <h2>DAILY PERFORMANCE REPORT</h2>
+                    <div class="report-kicker">TELEMEDICINE </div>
+                    <h2>DAILY AAM HWCs PERFORMANCE REPORT</h2>
                     <p>District-wise performance calculated from the two uploaded raw consultation summary</p>
                 </div>
                 <div class="report-date">
@@ -152,7 +165,7 @@
 
             <div class="kpi-strip" aria-label="Report KPIs">
                 <div class="kpi-card kpi-zone-card">
-                    <span class="kpi-label">BEST ZONE</span>
+                    <span class="kpi-label">BEST PERFORMING ZONE</span>
                     <strong id="kpiBestZone">--</strong>
                     <small>Best overall zone performance</small>
                 </div>
@@ -182,7 +195,7 @@
                 </div>
 
                 <div class="kpi-card kpi-watch-card">
-                    <span class="kpi-label">ZONE TO BE LOOKED</span>
+                    <span class="kpi-label">LEAST PERFORMING ZONE</span>
                     <strong id="kpiWorstZone">--</strong>
                     <small id="kpiWorstZoneValue">Worst overall zone ranking</small>
                 </div>
@@ -282,6 +295,72 @@
                     <div class="followup-total-item total-green">
                         <span>Total Super Speciality Consultations • TODAY</span>
                         <strong id="followupSuperTotal">0</strong>
+                    </div>
+                </div>
+
+                <!-- EXACT-COUNT DISTRICT KPIs: same per-AAM aggregation as the <10 KPI -->
+                <div class="followup-exact-head">
+                    <span class="followup-kicker">EXACT CONSULTATION COUNTS</span>
+                    <h3>District-wise AAM Consultation Distribution • TODAY</h3>
+                    <p>Number of AAMs completing exactly 1, 2, 3, 4 or 5 consultations. Each AAM/user/facility is counted once after adding its Completed consultations.</p>
+                </div>
+                <div class="followup-grid followup-exact-grid" aria-label="District-wise AAMs with exactly 1 to 5 consultations">
+                    <article class="followup-chart-card followup-count-1-card">
+                        <div class="followup-chart-title">
+                            <span class="chart-dot"></span>
+                            <div><strong>AAMs with Exactly 1 Consultation • TODAY</strong></div>
+                        </div>
+                        <div id="followupCount1Chart" class="followup-bars" aria-label="District-wise AAMs with exactly 1 completed consultation"></div>
+                    </article>
+                    <article class="followup-chart-card followup-count-2-card">
+                        <div class="followup-chart-title">
+                            <span class="chart-dot"></span>
+                            <div><strong>AAMs with Exactly 2 Consultations • TODAY</strong></div>
+                        </div>
+                        <div id="followupCount2Chart" class="followup-bars" aria-label="District-wise AAMs with exactly 2 completed consultations"></div>
+                    </article>
+                    <article class="followup-chart-card followup-count-3-card">
+                        <div class="followup-chart-title">
+                            <span class="chart-dot"></span>
+                            <div><strong>AAMs with Exactly 3 Consultations • TODAY</strong></div>
+                        </div>
+                        <div id="followupCount3Chart" class="followup-bars" aria-label="District-wise AAMs with exactly 3 completed consultations"></div>
+                    </article>
+                    <article class="followup-chart-card followup-count-4-card">
+                        <div class="followup-chart-title">
+                            <span class="chart-dot"></span>
+                            <div><strong>AAMs with Exactly 4 Consultations • TODAY</strong></div>
+                        </div>
+                        <div id="followupCount4Chart" class="followup-bars" aria-label="District-wise AAMs with exactly 4 completed consultations"></div>
+                    </article>
+                    <article class="followup-chart-card followup-count-5-card">
+                        <div class="followup-chart-title">
+                            <span class="chart-dot"></span>
+                            <div><strong>AAMs with Exactly 5 Consultations • TODAY</strong></div>
+                        </div>
+                        <div id="followupCount5Chart" class="followup-bars" aria-label="District-wise AAMs with exactly 5 completed consultations"></div>
+                    </article>
+                </div>
+                <div class="followup-count-totals" aria-label="West Bengal totals for exact consultation count KPIs">
+                    <div class="followup-count-total-item followup-count-1-total">
+                        <span>Total AAMs with Exactly 1 Consultation • TODAY</span>
+                        <strong id="followupCount1Total">0</strong>
+                    </div>
+                    <div class="followup-count-total-item followup-count-2-total">
+                        <span>Total AAMs with Exactly 2 Consultations • TODAY</span>
+                        <strong id="followupCount2Total">0</strong>
+                    </div>
+                    <div class="followup-count-total-item followup-count-3-total">
+                        <span>Total AAMs with Exactly 3 Consultations • TODAY</span>
+                        <strong id="followupCount3Total">0</strong>
+                    </div>
+                    <div class="followup-count-total-item followup-count-4-total">
+                        <span>Total AAMs with Exactly 4 Consultations • TODAY</span>
+                        <strong id="followupCount4Total">0</strong>
+                    </div>
+                    <div class="followup-count-total-item followup-count-5-total">
+                        <span>Total AAMs with Exactly 5 Consultations • TODAY</span>
+                        <strong id="followupCount5Total">0</strong>
                     </div>
                 </div>
             </section>
@@ -406,6 +485,11 @@
                 </div>
 
             </div>
+
+            <section class="specialist-report" id="specialistReport" aria-label="District wise super specialist consultations">
+                <div class="specialist-title-row"><h3>Telemedicine :: Super Specialist Consultation District-wise breakup</h3><strong id="specialistDate">REPORT FOR -- | 5PM</strong></div>
+                <div class="specialist-table-scroll"><table class="specialist-table"><thead><tr><th>Sl. No.</th><th>District</th><th>HUB CARDIOLOGY</th><th>HUB GASTRO-ENTEROLOGY</th><th>HUB NEPHROLOGY</th><th>HUB OBSTETRICS</th><th>HUB ONCOLOGY</th><th>HUB PAEDIATRICS</th><th>HUB PSYCHIATRY</th><th>HUB SSKM NEUROLOGY</th><th>HUB TUBERCULOSIS</th><th>Grand Total</th></tr></thead><tbody id="specialistBody"></tbody><tfoot id="specialistFooter"></tfoot></table></div>
+            </section>
 
             <div class="report-footer-note">
                 <strong>Generated automatically from the uploaded daily Referred and Received Summary files • Consultation calculations use the <b>Completed</b> column</strong>

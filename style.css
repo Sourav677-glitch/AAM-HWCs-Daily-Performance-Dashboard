@@ -2496,15 +2496,15 @@ color: #ffffff !important;font-size: 11.5px !important;font-weight: 800 !importa
 .report-head > *{position:relative;z-index:1}
 .report-kicker{
   color:#294766 !important;
-  font-size:11px !important;
-  letter-spacing:1.8px !important;
+  font-size:16px !important;
+  letter-spacing:2.4px !important;
   font-weight:900 !important;
   text-transform:uppercase;
 }
 .report-head h2{
   margin:3px 0 !important;
   color:#102d55 !important;
-  font-size:27px !important;
+  font-size:40px !important;
   line-height:1.08 !important;
   font-weight:950 !important;
   letter-spacing:.2px !important;
@@ -2512,10 +2512,22 @@ color: #ffffff !important;font-size: 11.5px !important;font-weight: 800 !importa
 .report-head p{
   margin:0 !important;
   color:#294766 !important;
-  font-size:11px !important;
-  font-weight:600 !important;
+  font-size:15px !important;
+  font-weight:700 !important;
   line-height:1.35 !important;
 }
+/* Title block: centred in the header (margin balances the date box on the right) */
+.report-head > div:not(.report-date){
+  position:absolute !important;
+  left:0; right:0; top:0; bottom:0;
+  display:flex !important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center !important;
+  pointer-events:none;
+}
+.report-head > .report-date{ margin-left:auto !important; position:relative; z-index:2; }
 .report-date{
   flex:0 0 auto;
   min-width:250px;
@@ -2848,3 +2860,223 @@ color: #ffffff !important;font-size: 11.5px !important;font-weight: 800 !importa
 }
 .kpi-strip > .kpi-super-card strong,
 #kpiSuperSpeciality { color: #14213d !important; font-size: 24px !important; }
+
+/* District-wise exact consultation count KPIs (Follow-up Needed). */
+.followup-exact-head {
+    margin: 22px 0 12px;
+    padding: 12px 14px;
+    border-left: 4px solid #f37021;
+    border-radius: 9px;
+    background: linear-gradient(90deg, rgba(243,112,33,.09), rgba(255,255,255,.7));
+}
+.followup-exact-head h3 {
+    margin: 2px 0 5px;
+    font-size: 17px;
+    color: #102d55;
+    line-height: 1.3;
+}
+.followup-exact-head p {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 650;
+    color: #52627a;
+    line-height: 1.45;
+}
+.followup-exact-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.followup-exact-grid .followup-chart-card {
+    border-top: 3px solid var(--count-color, #f37021);
+}
+.followup-exact-grid .chart-dot {
+    background: var(--count-color, #f37021);
+    box-shadow: 0 0 0 4px rgba(15,45,85,.07);
+}
+.followup-count-1-card, .followup-count-1-total { --count-color: #e65b4b; }
+.followup-count-2-card, .followup-count-2-total { --count-color: #ed8e2a; }
+.followup-count-3-card, .followup-count-3-total { --count-color: #d5a229; }
+.followup-count-4-card, .followup-count-4-total { --count-color: #328ab4; }
+.followup-count-5-card, .followup-count-5-total { --count-color: #198c69; }
+.followup-bar-fill.bar-count-1 { background: linear-gradient(90deg, #f7a49b, #e65b4b); }
+.followup-bar-fill.bar-count-2 { background: linear-gradient(90deg, #f7c178, #ed8e2a); }
+.followup-bar-fill.bar-count-3 { background: linear-gradient(90deg, #f0d478, #d5a229); }
+.followup-bar-fill.bar-count-4 { background: linear-gradient(90deg, #8dc3dd, #328ab4); }
+.followup-bar-fill.bar-count-5 { background: linear-gradient(90deg, #78d1b4, #198c69); }
+.followup-count-totals {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+.followup-count-total-item {
+    min-width: 0;
+    min-height: 83px;
+    padding: 12px 10px;
+    border: 1px solid rgba(148,163,184,.23);
+    border-top: 4px solid var(--count-color, #f37021);
+    border-radius: 13px;
+    background: rgba(255,255,255,.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 9px;
+    box-shadow: 0 5px 12px rgba(16,45,85,.06);
+}
+.followup-count-total-item span {
+    color: #334155;
+    font-size: 10.5px;
+    line-height: 1.35;
+    font-weight: 800;
+}
+.followup-count-total-item strong {
+    color: #102d55;
+    font-size: 25px;
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1050px) {
+    .followup-exact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .followup-count-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+    .followup-exact-grid { grid-template-columns: 1fr; }
+    .followup-count-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .followup-exact-head h3 { font-size: 15px; }
+}
+@media (max-width: 380px) {
+    .followup-count-totals { grid-template-columns: 1fr; }
+}
+@media print {
+    .followup-exact-grid .followup-chart-card,
+    .followup-count-total-item { break-inside: avoid; }
+}
+
+/* Standalone super-specialist district table */
+.specialist-report{margin:24px 0;background:#fff;color:#111;border:1px solid #222;overflow:hidden}
+.specialist-title-row{display:flex;align-items:center;justify-content:space-between;background:#d5d5d5;border-bottom:1px solid #222;gap:12px;padding:5px 12px}
+.specialist-title-row h3{font-size:18px;font-style:italic;font-weight:800;text-align:center;flex:1;margin:0}
+.specialist-title-row strong{font-size:13px;white-space:nowrap}
+.specialist-table-scroll{width:100%;overflow-x:auto}
+.specialist-table{border-collapse:collapse;width:100%;min-width:1050px;font-family:Arial,sans-serif;font-size:12px;table-layout:fixed}
+.specialist-table th,.specialist-table td{border:1px solid #222;padding:5px 3px;text-align:center;font-weight:700;overflow-wrap:anywhere}
+.specialist-table th{background:#bfe3f2;height:54px}
+.specialist-table th:nth-child(1){width:5%}.specialist-table th:nth-child(2){width:14%}
+.specialist-table tbody td:nth-child(2){text-align:left;background:#f8f8f8}
+.specialist-table tbody td.specialist-total,.specialist-table tfoot td{background:#bfe3f2;color:#111}
+.specialist-table tfoot td{font-weight:800}
+@media(max-width:700px){.specialist-title-row{flex-direction:column}.specialist-title-row h3{font-size:15px}}
+
+/* Super Specialist: zero cells pink, nonzero cells white; totals unchanged */
+.specialist-table tbody td.specialist-nonzero{background:#ffffff;color:#111111}
+.specialist-table tbody td.specialist-zero{background:#fac9ce;color:#a40013}
+
+/* Exact reference colour coding: district grand totals of zero are pink; positive totals are blue. */
+.specialist-table tbody td.specialist-total.specialist-total-zero{background:#fac9ce;color:#a40013}
+.specialist-table tbody td.specialist-total.specialist-total-positive{background:#bfe3f2;color:#111}
+
+/* FINAL colour coding (matches reference): hub cells 0 = light pink, >0 = white;
+   Grand Total column 0 = pink, >0 = blue; Grand Total row = blue, centred. */
+.specialist-table tbody td.specialist-nonzero{background:#ffffff !important;color:#111111 !important}
+.specialist-table tbody td.specialist-zero{background:#fac9ce !important;color:#a40013 !important}
+.specialist-table tbody td.specialist-total.specialist-total-zero{background:#fac9ce !important;color:#a40013 !important}
+.specialist-table tbody td.specialist-total.specialist-total-positive{background:#bfe3f2 !important;color:#111 !important}
+.specialist-table tfoot td{background:#bfe3f2 !important;color:#111 !important;text-align:center !important}
+
+/* ==========================================================
+   EXPORT (PNG / PDF) — compact capture, no outer white space
+   ========================================================== */
+.export-wrapper,
+.export-capture.export-tight {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+}
+.export-tight .report-head { border-radius: 0 !important; margin: 0 !important; }
+.export-tight .kpi-strip { margin: 0 !important; }
+.export-tight .table-scroll,
+.export-tight .state-summary,
+.export-tight .specialist-report,
+.export-tight .report-footer-note { margin-left: 0 !important; margin-right: 0 !important; }
+.export-tight .report-footer-note { border-radius: 0 !important; }
+
+/* ---------- PDF: larger, more readable type ---------- */
+.export-pdf .report-head { padding: 26px 34px !important; }
+.export-pdf .report-head h2 { font-size: 44px !important; line-height: 1.1 !important; }
+.export-pdf .report-kicker { font-size: 17px !important; }
+.export-pdf .report-head p { font-size: 16px !important; }
+.export-pdf .report-date span { font-size: 20px !important; }
+.export-pdf .report-date strong { font-size: 22px !important; }
+
+.export-pdf .kpi-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    padding: 16px 18px 18px !important;
+}
+.export-pdf .kpi-strip > .kpi-card { min-height: 104px !important; padding: 12px 14px 12px 18px !important; }
+.export-pdf .kpi-strip > .kpi-card .kpi-label { font-size: 11.5px !important; line-height: 1.25 !important; letter-spacing: .3px !important; }
+.export-pdf .kpi-strip > .kpi-card strong { font-size: 34px !important; line-height: 1.1 !important; }
+.export-pdf .kpi-strip > .kpi-card small { font-size: 12.5px !important; line-height: 1.25 !important; }
+.export-pdf .kpi-strip > .kpi-card #kpiBestSpoke,
+.export-pdf .kpi-strip > .kpi-card #kpiBestHub,
+.export-pdf .kpi-strip > .kpi-card #kpiBestActiveSpoke,
+.export-pdf .kpi-strip > .kpi-card #kpiBestDoctor { font-size: 21px !important; }
+.export-pdf .kpi-strip > .kpi-card #kpiSuperSpeciality { font-size: 34px !important; }
+
+.export-pdf #reportTable thead th { font-size: 12.5px !important; padding: 5px 3px !important; line-height: 1.15 !important; }
+.export-pdf #reportTable thead tr.header-row-main th { font-size: 14px !important; letter-spacing: .3px !important; }
+.export-pdf #reportTable thead th.district-col { font-size: 14px !important; }
+.export-pdf #reportTable thead th.overall-header { font-size: 13.5px !important; }
+.export-pdf #reportTable tbody td { font-size: 15.5px !important; padding: 6px 3px !important; }
+.export-pdf #reportTable tbody td:nth-child(3) { font-size: 15.5px !important; }
+.export-pdf #reportTable tfoot td,
+.export-pdf #reportTable .state-total-row td { font-size: 17px !important; padding: 9px 4px !important; }
+.export-pdf .summary-total-title { font-size: 24px !important; }
+.export-pdf .summary-number { font-size: 24px !important; }
+.export-pdf .summary-spoke-label,
+.export-pdf .summary-hub-label { font-size: 19px !important; }
+
+.export-pdf .specialist-title-row { padding: 12px 18px !important; }
+.export-pdf .specialist-title-row h3 { font-size: 26px !important; }
+.export-pdf .specialist-title-row strong { font-size: 18px !important; }
+.export-pdf .specialist-table thead th { font-size: 14px !important; padding: 8px 3px !important; word-break: keep-all !important; overflow-wrap: normal !important; }
+.export-pdf .specialist-table tbody td { font-size: 17px !important; padding: 6px 4px !important; }
+.export-pdf .specialist-table tfoot td { font-size: 18px !important; padding: 8px 4px !important; }
+
+/* PDF: column balance so header words never break mid-word */
+.export-pdf .performance-table col.col-sl { width: 3.2% !important; }
+.export-pdf .performance-table col.col-zone { width: 3.6% !important; }
+.export-pdf .performance-table col.col-district { width: 10.2% !important; }
+.export-pdf .performance-table col.col-aam { width: 5.8% !important; }
+.export-pdf .performance-table col.col-rank { width: 3.6% !important; }
+.export-pdf .performance-table col.col-doctor { width: 5.6% !important; }
+.export-pdf .performance-table col.col-performance { width: 6% !important; }
+.export-pdf .performance-table col.col-overall { width: 4.6% !important; }
+.export-pdf #reportTable thead th {
+    font-size: 11.5px !important;
+    padding: 4px 2px !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+}
+.export-pdf #reportTable thead tr.header-row-main th { font-size: 13px !important; padding: 6px 2px !important; }
+.export-pdf #reportTable thead th.district-col { font-size: 13px !important; }
+.export-pdf #reportTable thead th.overall-header { font-size: 12px !important; }
+.export-pdf #reportTable tbody td:nth-child(3) { font-size: 15px !important; }
+.export-tight .specialist-report { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+.export-tight .specialist-table-scroll { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+.export-tight .report-footer-note { margin-top: 0 !important; }
+
+/* ---------- NOTE block: balanced, readable size for PNG and PDF exports ---------- */
+.export-tight .summary-note-grid {
+    grid-template-columns: 70px 1.9fr 88px 1.4fr 88px 1.4fr 88px 1.6fr !important;
+    min-height: 0 !important;
+}
+.export-tight .summary-note-grid .note-cell {
+    font-size: 14px !important; line-height: 1.3 !important; font-weight: 700 !important; padding: 5px 8px !important;
+}
+.export-tight .summary-note-grid .note-label { font-size: 15px !important; font-weight: 800 !important; padding: 5px 2px !important; }
+.export-tight .summary-note-grid .note-value { font-size: 21px !important; font-weight: 800 !important; padding: 5px 4px !important; }
+.export-tight .active-aam-note { font-size: 15px !important; padding: 7px 10px !important; line-height: 1.3 !important; }
+.export-tight .report-footer-note { font-size: 12px !important; padding: 8px 10px !important; }
