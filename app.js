@@ -1542,6 +1542,7 @@ function buildFacilitySuperSpecialityData(receivedRows) {
         if (facility === "HUB STATE TELEMEDICINE CENTER") return;
         if (facility === "STATE TELEMEDICINE CENTER") return;
         if (facility === "HUB UPHC KOLKATA") return;
+        if (facility === "HUB CDAC" || facility === "CDAC HUB") return;
 
         const completed = getCompleted(row);
         const label = String(facilityRaw ?? "").trim() || "Unknown Facility";
@@ -1772,7 +1773,7 @@ function renderKPI(referredRows = [], receivedRows = []) {
     /* Super Speciality KPI: single total count from Received Summary.
        District = KOLKATA; column B / Health Facility is used for exclusions.
        Excludes HUB CENTRAL POOL, HUB STATE TELEMEDICINE CENTER and
-       HUB UPHC KOLKATA. */
+       HUB UPHC KOLKATA, and both HUB CDAC / CDAC HUB. */
     let superSpecialityTotal = 0;
     receivedRows.forEach(row => {
         const district = normalizeText(getField(row, [
@@ -1787,6 +1788,7 @@ function renderKPI(referredRows = [], receivedRows = []) {
         if (facility === "HUB STATE TELEMEDICINE CENTER") return;
         if (facility === "STATE TELEMEDICINE CENTER") return;
         if (facility === "HUB UPHC KOLKATA") return;
+        if (facility === "HUB CDAC" || facility === "CDAC HUB") return;
 
         superSpecialityTotal += getCompleted(row);
     });
