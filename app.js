@@ -1247,6 +1247,7 @@ function specialistHubIndex(row) {
     // Only the actual receiving HUB facility qualifies. The generic Speciality
     // field can also describe ordinary district HUB consultations.
     const facility = normalizeText(getField(row, ['To Health Facility','Receiving Facility','Hub Name']));
+    if (facility.includes('CDAC')) return -1; // CDAC HUB is not super speciality
     return SPECIALIST_HUBS.findIndex(hub => normalizeText(hub) === facility);
 }
 
@@ -1318,11 +1319,29 @@ function computeSpecialistData() {
             if (entry) entry.values[index]++;
             return;
         }
+        // HUB SSKM NEUROLOGY, 24 PARAGANAS NORTH:
+        //   Basirhat HD   = COUNTIFS(From District="24 PARAGANAS NORTH", To="HUB SSKM NEUROLOGY", From Facility="Basirhat*")
+        //   NORTH 24 PGS  = COUNTIFS(From District="24 PARAGANAS NORTH", To="HUB SSKM NEUROLOGY") - Basirhat HD
+        if (index === 7 && district === '24 PARAGANAS NORTH') {
+            const target = facility.startsWith('BASIRHAT') ? 'Basirhat HD' : 'NORTH 24 PARAGANAS';
+            const entry = totals.get(specialistDistrictKey(target));
+            if (entry) entry.values[index]++;
+            return;
+        }
+        // HUB SSKM NEUROLOGY, BIRBHUM:
+        //   Rampurhat HD = COUNTIFS(District="BIRBHUM", To="HUB SSKM NEUROLOGY", From Facility contains "Rampurhat")
+        //   BIRBHUM      = COUNTIFS(District="BIRBHUM", To="HUB SSKM NEUROLOGY") - Rampurhat HD
+        if (index === 7 && district === 'BIRBHUM') {
+            const target = facility.includes('RAMPURHAT') ? 'Rampurhat HD' : 'BIRBHUM';
+            const entry = totals.get(specialistDistrictKey(target));
+            if (entry) entry.values[index]++;
+            return;
+        }
         // Non-cardiology: preserve the reference workbook's facility-based
         // allocation, including its separate health-district naming rules.
         for (const [name, sourceDistrict, pattern] of rules) {
             if (district !== sourceDistrict) continue;
-            if ((index === 7 && name !== 'Diamond Harbour HD') || (index === 7 && name === 'Diamond Harbour HD' && facility.startsWith('DIAMOND')) || (index !== 7 && (sourceDistrict === 'MALDAH'
+            if ((index === 5 && name === 'KOLKATA') || (index === 7 && name !== 'Diamond Harbour HD') || (index === 7 && name === 'Diamond Harbour HD' && facility.startsWith('DIAMOND')) || (index !== 7 && (sourceDistrict === 'MALDAH'
                 ? (matches(facility, 'MALDA') || matches(facility, 'MALDAH'))
                 : matches(facility, pattern)))) {
                 const entry = totals.get(specialistDistrictKey(name));
@@ -1542,7 +1561,7 @@ function buildFacilitySuperSpecialityData(receivedRows) {
         if (facility === "HUB STATE TELEMEDICINE CENTER") return;
         if (facility === "STATE TELEMEDICINE CENTER") return;
         if (facility === "HUB UPHC KOLKATA") return;
-        if (facility === "HUB CDAC" || facility === "CDAC HUB") return;
+        if (facility.includes("CDAC")) return; // CDAC HUB is not super speciality
 
         const completed = getCompleted(row);
         const label = String(facilityRaw ?? "").trim() || "Unknown Facility";
@@ -1773,7 +1792,7 @@ function renderKPI(referredRows = [], receivedRows = []) {
     /* Super Speciality KPI: single total count from Received Summary.
        District = KOLKATA; column B / Health Facility is used for exclusions.
        Excludes HUB CENTRAL POOL, HUB STATE TELEMEDICINE CENTER and
-       HUB UPHC KOLKATA, and both HUB CDAC / CDAC HUB. */
+       HUB UPHC KOLKATA and any CDAC HUB. */
     let superSpecialityTotal = 0;
     receivedRows.forEach(row => {
         const district = normalizeText(getField(row, [
@@ -1788,7 +1807,7 @@ function renderKPI(referredRows = [], receivedRows = []) {
         if (facility === "HUB STATE TELEMEDICINE CENTER") return;
         if (facility === "STATE TELEMEDICINE CENTER") return;
         if (facility === "HUB UPHC KOLKATA") return;
-        if (facility === "HUB CDAC" || facility === "CDAC HUB") return;
+        if (facility.includes("CDAC")) return; // CDAC HUB is not super speciality
 
         superSpecialityTotal += getCompleted(row);
     });
