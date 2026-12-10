@@ -6,6 +6,9 @@
 
     <title>Telemedicine :: Daily AAM-HWCs Performance Report</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Playfair+Display:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 
     <!-- Excel -->
@@ -165,73 +168,73 @@
 
             <div class="kpi-strip" aria-label="Report KPIs">
                 <div class="kpi-card kpi-zone-card">
-                    <span class="kpi-label">BEST ZONE</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">🏆</span><span class="kpi-label">BEST ZONE</span></div>
                     <strong id="kpiBestZone">--</strong>
-                    <small>Best overall zone performance</small>
+                    <small id="kpiBestZoneValue">Average overall rank: --</small>
                 </div>
 
                 <div class="kpi-card">
-                    <span class="kpi-label">BEST DISTRICT • SPOKE</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">📞</span><span class="kpi-label">BEST DISTRICT • SPOKE</span></div>
                     <strong id="kpiBestSpoke">--</strong>
                     <small id="kpiBestSpokeValue">Highest spoke consultation</small>
                 </div>
 
                 <div class="kpi-card">
-                    <span class="kpi-label">BEST DISTRICT • HUB</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">🏥</span><span class="kpi-label">BEST DISTRICT • HUB</span></div>
                     <strong id="kpiBestHub">--</strong>
                     <small id="kpiBestHubValue">Highest HUB consultation</small>
                 </div>
 
                 <div class="kpi-card">
-                    <span class="kpi-label">BEST DISTRICT • ACTIVE SPOKE %</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">📈</span><span class="kpi-label">BEST DISTRICT • ACTIVE SPOKE %</span></div>
                     <strong id="kpiBestActiveSpoke">--</strong>
                     <small id="kpiBestActiveSpokeValue">Highest active AAM percentage</small>
                 </div>
 
                 <div class="kpi-card">
-                    <span class="kpi-label">BEST DISTRICT • ACTIVE DOCTOR %</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">👨‍⚕️</span><span class="kpi-label">BEST DISTRICT • ACTIVE DOCTOR %</span></div>
                     <strong id="kpiBestDoctor">--</strong>
                     <small id="kpiBestDoctorValue">Highest doctor availability</small>
                 </div>
 
                 <div class="kpi-card kpi-watch-card">
-                    <span class="kpi-label">ZONE TO BE LOOKED</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">⚠️</span><span class="kpi-label">LEAST PERFORMING ZONE</span></div>
                     <strong id="kpiWorstZone">--</strong>
                     <small id="kpiWorstZoneValue">Worst overall zone ranking</small>
                 </div>
 
                 <div class="kpi-card kpi-under10-card">
-                    <span class="kpi-label">AAMs &lt; 10 CONSULTATIONS</span>
-                    <strong id="kpiAamUnder10">--</strong>
-                    <small>Out of 9,808 operational AAMs</small>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">📉</span><span class="kpi-label">AAMs &lt; 10 CONSULTATIONS TODAY</span></div>
+                    <strong id="kpiAamUnder10">No of AAMs</strong>
+                    <small>Out of 9,808 TM Enabled Operational AAMs</small>
                 </div>
 
                 <div class="kpi-card kpi-zero-aam-card">
-                    <span class="kpi-label">AAMs WITH 0 CONSULTATION • TODAY</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">🚫</span><span class="kpi-label">AAMs WITH 0 CONSULTATION • TODAY</span></div>
                     <strong id="kpiAamZeroConsult">--</strong>
-                    <small>Out of 9,808 operational AAMs</small>
+                    <small>Out of 9,808 TM Enabled Operational AAMs</small>
                 </div>
 
                 <div class="kpi-card kpi-super-card">
-                    <span class="kpi-label">SUPER SPECIALITY CONSULTATIONS</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">🩺</span><span class="kpi-label">SUPER SPECIALITY CONSULTATIONS</span></div>
                     <strong id="kpiSuperSpeciality">--</strong>
                     <small>Super speciality hub consultations</small>
                 </div>
 
                 <div class="kpi-card kpi-uphc-spoke-card">
-                    <span class="kpi-label">Total AAM-UPHCs SPOKE CONSULTATIONS • TODAY</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">🏙️</span><span class="kpi-label">Total AAM-UPHCs SPOKE CONSULTATIONS • TODAY</span></div>
                     <strong id="kpiAamUphcSpoke">--</strong>
                     <small>Completed spoke consultations</small>
                 </div>
 
                 <div class="kpi-card kpi-phc-spoke-card">
-                    <span class="kpi-label">Total AAM-PHCs SPOKE CONSULTATIONS • TODAY</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">🏡</span><span class="kpi-label">Total AAM-PHCs SPOKE CONSULTATIONS • TODAY</span></div>
                     <strong id="kpiAamPhcSpoke">--</strong>
                     <small>Completed spoke consultations</small>
                 </div>
 
                 <div class="kpi-card kpi-active-doctors-card">
-                    <span class="kpi-label">Total ACTIVE DOCTORS • TODAY</span>
+                    <div class="kpi-head"><span class="kpi-icon" aria-hidden="true">🧑‍⚕️</span><span class="kpi-label">Total ACTIVE DOCTORS • TODAY</span></div>
                     <strong id="kpiActiveDoctorsToday">--</strong>
                     <small>Doctors with completed consultations</small>
                 </div>
@@ -311,6 +314,10 @@
                             <div><strong>AAMs with Exactly 1 Consultation • TODAY</strong></div>
                         </div>
                         <div id="followupCount1Chart" class="followup-bars" aria-label="District-wise AAMs with exactly 1 completed consultation"></div>
+                        <div class="followup-column-total followup-count-1-total">
+                            <span>Total AAMs with Exactly 1 Consultation • TODAY</span>
+                            <strong id="followupCount1Total">0</strong>
+                        </div>
                     </article>
                     <article class="followup-chart-card followup-count-2-card">
                         <div class="followup-chart-title">
@@ -318,6 +325,10 @@
                             <div><strong>AAMs with Exactly 2 Consultations • TODAY</strong></div>
                         </div>
                         <div id="followupCount2Chart" class="followup-bars" aria-label="District-wise AAMs with exactly 2 completed consultations"></div>
+                        <div class="followup-column-total followup-count-2-total">
+                            <span>Total AAMs with Exactly 2 Consultations • TODAY</span>
+                            <strong id="followupCount2Total">0</strong>
+                        </div>
                     </article>
                     <article class="followup-chart-card followup-count-3-card">
                         <div class="followup-chart-title">
@@ -325,6 +336,10 @@
                             <div><strong>AAMs with Exactly 3 Consultations • TODAY</strong></div>
                         </div>
                         <div id="followupCount3Chart" class="followup-bars" aria-label="District-wise AAMs with exactly 3 completed consultations"></div>
+                        <div class="followup-column-total followup-count-3-total">
+                            <span>Total AAMs with Exactly 3 Consultations • TODAY</span>
+                            <strong id="followupCount3Total">0</strong>
+                        </div>
                     </article>
                     <article class="followup-chart-card followup-count-4-card">
                         <div class="followup-chart-title">
@@ -332,6 +347,10 @@
                             <div><strong>AAMs with Exactly 4 Consultations • TODAY</strong></div>
                         </div>
                         <div id="followupCount4Chart" class="followup-bars" aria-label="District-wise AAMs with exactly 4 completed consultations"></div>
+                        <div class="followup-column-total followup-count-4-total">
+                            <span>Total AAMs with Exactly 4 Consultations • TODAY</span>
+                            <strong id="followupCount4Total">0</strong>
+                        </div>
                     </article>
                     <article class="followup-chart-card followup-count-5-card">
                         <div class="followup-chart-title">
@@ -339,29 +358,11 @@
                             <div><strong>AAMs with Exactly 5 Consultations • TODAY</strong></div>
                         </div>
                         <div id="followupCount5Chart" class="followup-bars" aria-label="District-wise AAMs with exactly 5 completed consultations"></div>
+                        <div class="followup-column-total followup-count-5-total">
+                            <span>Total AAMs with Exactly 5 Consultations • TODAY</span>
+                            <strong id="followupCount5Total">0</strong>
+                        </div>
                     </article>
-                </div>
-                <div class="followup-count-totals" aria-label="West Bengal totals for exact consultation count KPIs">
-                    <div class="followup-count-total-item followup-count-1-total">
-                        <span>Total AAMs with Exactly 1 Consultation • TODAY</span>
-                        <strong id="followupCount1Total">0</strong>
-                    </div>
-                    <div class="followup-count-total-item followup-count-2-total">
-                        <span>Total AAMs with Exactly 2 Consultations • TODAY</span>
-                        <strong id="followupCount2Total">0</strong>
-                    </div>
-                    <div class="followup-count-total-item followup-count-3-total">
-                        <span>Total AAMs with Exactly 3 Consultations • TODAY</span>
-                        <strong id="followupCount3Total">0</strong>
-                    </div>
-                    <div class="followup-count-total-item followup-count-4-total">
-                        <span>Total AAMs with Exactly 4 Consultations • TODAY</span>
-                        <strong id="followupCount4Total">0</strong>
-                    </div>
-                    <div class="followup-count-total-item followup-count-5-total">
-                        <span>Total AAMs with Exactly 5 Consultations • TODAY</span>
-                        <strong id="followupCount5Total">0</strong>
-                    </div>
                 </div>
             </section>
 

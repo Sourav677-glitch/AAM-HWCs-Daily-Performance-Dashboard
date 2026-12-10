@@ -1590,11 +1590,15 @@ function renderFollowUpBarChart(id, data, options = {}) {
     container.innerHTML = list.map(item => {
         const value = Number(item.value) || 0;
         const width = Math.max(2, (value / max) * 100);
+        // Districts with a 0 count show no indicator at all (empty track).
+        const fill = value > 0
+            ? `<div class="followup-bar-fill ${options.barClass || "bar-red"}" style="width:${width}%"></div>`
+            : "";
         return `
             <div class="followup-bar-row" title="${escapeHtml(item.facility || item.district)}: ${formatInt(value)}">
                 <span class="followup-bar-label">${escapeHtml(item.facility || item.district)}</span>
                 <div class="followup-bar-track">
-                    <div class="followup-bar-fill ${options.barClass || "bar-red"}" style="width:${width}%"></div>
+                    ${fill}
                 </div>
                 <strong class="followup-bar-value">${formatInt(value)}</strong>
             </div>
@@ -1606,6 +1610,13 @@ function renderFollowUpBarChart(id, data, options = {}) {
    KPI / INFO
    ========================================================== */
 
+/* AAM-count KPIs read "<number> NOs of AAMs" (unit in a smaller span). */
+function setAamCountKpi(id, formattedValue) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = `${escapeHtml(String(formattedValue))} <span class="kpi-unit">NOs of AAMs</span>`;
+}
+
 function renderKPI(referredRows = [], receivedRows = []) {
     const rows = APP.rows || [];
 
@@ -1616,6 +1627,7 @@ function renderKPI(referredRows = [], receivedRows = []) {
 
     if (!rows.length) {
         set("kpiBestZone", "--");
+        set("kpiBestZoneValue", "Average overall rank: --");
         set("kpiBestSpoke", "--");
         set("kpiBestHub", "--");
         set("kpiBestActiveSpoke", "--");
@@ -1683,6 +1695,13 @@ function renderKPI(referredRows = [], receivedRows = []) {
     set(
         "kpiBestZone",
         bestZone ? `ZONE ${bestZone.zone}` : "--"
+    );
+
+    set(
+        "kpiBestZoneValue",
+        bestZone
+            ? `Average overall rank: ${Math.round(bestZone.averageRank)}`
+            : "Average overall rank: --"
     );
 
     set(
@@ -1774,7 +1793,7 @@ function renderKPI(referredRows = [], receivedRows = []) {
         .filter(item => item.consultations >= 1 && item.consultations < 10)
         .length;
 
-    set("kpiAamUnder10", formatInt(aamUnder10Count));
+    setAamCountKpi("kpiAamUnder10", formatInt(aamUnder10Count));
 
     // AAMs with zero consultations = 9,808 operational AAMs minus
     // distinct AAM/SC facilities with at least one completed consultation.
@@ -1787,7 +1806,7 @@ function renderKPI(referredRows = [], receivedRows = []) {
         activeAamFacilities.add(normalizeText(facility));
     });
     const activeAamCount = activeAamFacilities.size;
-    set("kpiAamZeroConsult", formatInt(Math.max(0, 9808 - activeAamCount)));
+    setAamCountKpi("kpiAamZeroConsult", formatInt(Math.max(0, 9808 - activeAamCount)));
 
     /* Super Speciality KPI: single total count from Received Summary.
        District = KOLKATA; column B / Health Facility is used for exclusions.
@@ -2343,6 +2362,7 @@ function resetApplication() {
         if (el) el.textContent = value;
     };
     resetKpi("kpiBestZone", "--");
+    resetKpi("kpiBestZoneValue", "Average overall rank: --");
     resetKpi("kpiBestSpoke", "--");
     resetKpi("kpiBestHub", "--");
     resetKpi("kpiBestActiveSpoke", "--");

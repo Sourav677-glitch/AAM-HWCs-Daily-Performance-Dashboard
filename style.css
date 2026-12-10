@@ -2496,7 +2496,7 @@ color: #ffffff !important;font-size: 11.5px !important;font-weight: 800 !importa
 .report-head > *{position:relative;z-index:1}
 .report-kicker{
   color:#294766 !important;
-  font-size:16px !important;
+  font-size:32px !important;
   letter-spacing:2.4px !important;
   font-weight:900 !important;
   text-transform:uppercase;
@@ -2504,7 +2504,7 @@ color: #ffffff !important;font-size: 11.5px !important;font-weight: 800 !importa
 .report-head h2{
   margin:3px 0 !important;
   color:#102d55 !important;
-  font-size:40px !important;
+  font-size:18px !important;
   line-height:1.08 !important;
   font-weight:950 !important;
   letter-spacing:.2px !important;
@@ -3080,3 +3080,414 @@ color: #ffffff !important;font-size: 11.5px !important;font-weight: 800 !importa
 .export-tight .summary-note-grid .note-value { font-size: 21px !important; font-weight: 800 !important; padding: 5px 4px !important; }
 .export-tight .active-aam-note { font-size: 15px !important; padding: 7px 10px !important; line-height: 1.3 !important; }
 .export-tight .report-footer-note { font-size: 12px !important; padding: 8px 10px !important; }
+
+
+/* ==========================================================================
+   REVISION — requested modifications (kept as a final override layer)
+   1. KPI "NOs of AAMs" unit        4(i) zero-count bars: no indicator
+   3. Stylish Super Specialist title  4(ii) totals under each exact-count column
+   5. Header kicker centred in tri-colour band   6. Professional KPI cards
+   ========================================================================== */
+
+/* ---------- 6. KPI cards (icon tile • label • value • dashed footer) ---------- */
+.kpi-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    padding: 16px !important;
+}
+.kpi-strip > .kpi-card {
+    --kc: #2563eb;
+    --kc-soft: rgba(37, 99, 235, .12);
+    --kc-line: rgba(37, 99, 235, .34);
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    min-height: 158px !important;
+    padding: 18px 20px 16px !important;
+    border: 0 !important;
+    border-top: 5px solid var(--kc) !important;
+    border-radius: 18px !important;
+    background: #ffffff !important;
+    box-shadow: 0 8px 22px rgba(15, 35, 65, .13), 0 1px 3px rgba(15, 35, 65, .08) !important;
+    overflow: hidden !important;
+    text-align: left !important;
+    transition: transform .22s ease, box-shadow .22s ease !important;
+}
+.kpi-strip > .kpi-card::before,
+.kpi-strip > .kpi-card::after { display: none !important; content: none !important; }
+
+.kpi-strip > .kpi-card .kpi-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+.kpi-strip > .kpi-card .kpi-icon {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    line-height: 1;
+    border-radius: 13px;
+    background: var(--kc-soft);
+    border: 1.5px solid var(--kc-line);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+.kpi-strip > .kpi-card .kpi-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto !important;
+    margin: 0 !important;
+    font-size: 11.5px !important;
+    line-height: 1.3 !important;
+    font-weight: 800 !important;
+    letter-spacing: .7px !important;
+    text-transform: uppercase !important;
+    color: #5a6785 !important;
+}
+.kpi-strip > .kpi-card strong {
+    display: block !important;
+    width: 100% !important;
+    margin: 16px 0 14px !important;
+    font-size: 31px !important;
+    line-height: 1.12 !important;
+    font-weight: 850 !important;
+    letter-spacing: -.3px !important;
+    color: #0f1a3d !important;
+    overflow-wrap: anywhere !important;
+}
+.kpi-strip > .kpi-card strong .kpi-unit {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0;
+    color: #5a6785;
+    white-space: nowrap;
+}
+.kpi-strip > .kpi-card small {
+    display: block !important;
+    width: 100% !important;
+    margin: auto 0 0 !important;
+    padding-top: 11px !important;
+    border-top: 1.5px dashed rgba(100, 116, 139, .38) !important;
+    font-size: 12.5px !important;
+    line-height: 1.35 !important;
+    font-weight: 800 !important;
+    letter-spacing: 0 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    color: #55627f !important;
+}
+#kpiBestSpoke, #kpiBestHub, #kpiBestActiveSpoke, #kpiBestDoctor {
+    font-size: 26px !important;
+}
+.kpi-strip > .kpi-card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 18px 36px rgba(15, 35, 65, .20), 0 2px 6px rgba(15, 35, 65, .10) !important;
+}
+.kpi-strip > .kpi-card:hover .kpi-icon {
+    background: var(--kc);
+    border-color: var(--kc);
+}
+
+/* Per-card accent colours (top border + icon tile) */
+.kpi-strip > .kpi-card:nth-child(1)  { --kc:#059669; --kc-soft:rgba(5,150,105,.13);  --kc-line:rgba(5,150,105,.38); }
+.kpi-strip > .kpi-card:nth-child(2)  { --kc:#2563eb; --kc-soft:rgba(37,99,235,.12);  --kc-line:rgba(37,99,235,.36); }
+.kpi-strip > .kpi-card:nth-child(3)  { --kc:#8b5cf6; --kc-soft:rgba(139,92,246,.13); --kc-line:rgba(139,92,246,.38); }
+.kpi-strip > .kpi-card:nth-child(4)  { --kc:#0d9488; --kc-soft:rgba(13,148,136,.13); --kc-line:rgba(13,148,136,.38); }
+.kpi-strip > .kpi-card:nth-child(5)  { --kc:#0891b2; --kc-soft:rgba(8,145,178,.13);  --kc-line:rgba(8,145,178,.38); }
+.kpi-strip > .kpi-card:nth-child(6)  { --kc:#dc2626; --kc-soft:rgba(220,38,38,.12);  --kc-line:rgba(220,38,38,.36); }
+.kpi-strip > .kpi-card:nth-child(7)  { --kc:#f59e0b; --kc-soft:rgba(245,158,11,.15); --kc-line:rgba(245,158,11,.42); }
+.kpi-strip > .kpi-card:nth-child(8)  { --kc:#e11d48; --kc-soft:rgba(225,29,72,.12);  --kc-line:rgba(225,29,72,.36); }
+.kpi-strip > .kpi-card:nth-child(9)  { --kc:#4f46e5; --kc-soft:rgba(79,70,229,.12);  --kc-line:rgba(79,70,229,.36); }
+.kpi-strip > .kpi-card:nth-child(10) { --kc:#0ea5e9; --kc-soft:rgba(14,165,233,.13); --kc-line:rgba(14,165,233,.38); }
+.kpi-strip > .kpi-card:nth-child(11) { --kc:#65a30d; --kc-soft:rgba(101,163,13,.14); --kc-line:rgba(101,163,13,.40); }
+.kpi-strip > .kpi-card:nth-child(12) { --kc:#3b5fa8; --kc-soft:rgba(59,95,168,.13);  --kc-line:rgba(59,95,168,.38); }
+
+/* value colours: uniform navy like the reference (override older accents) */
+.kpi-strip > .kpi-zone-card strong,
+.kpi-strip > .kpi-watch-card strong,
+.kpi-strip > .kpi-zero-aam-card strong,
+.kpi-strip > .kpi-under10-card strong,
+.kpi-strip > .kpi-super-card strong,
+#kpiSuperSpeciality { color: #0f1a3d !important; }
+#kpiSuperSpeciality { font-size: 31px !important; }
+.kpi-strip > .kpi-zone-card,
+.kpi-strip > .kpi-watch-card,
+.kpi-strip > .kpi-zero-aam-card,
+.kpi-strip > .kpi-under10-card {
+    background: #ffffff !important;
+    border-top: 5px solid var(--kc) !important;
+}
+
+@media (max-width: 1100px) { .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 800px)  { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+                             .kpi-strip > .kpi-card strong { font-size: 25px !important; } }
+@media (max-width: 480px)  { .kpi-strip { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* PDF export keeps its 6-up layout with the same card design */
+.export-pdf .kpi-strip { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 14px !important; padding: 16px 18px 18px !important; }
+.export-pdf .kpi-strip > .kpi-card { min-height: 150px !important; padding: 14px 14px 12px !important; box-shadow: 0 4px 12px rgba(15,35,65,.16) !important; }
+.export-pdf .kpi-strip > .kpi-card .kpi-icon { width: 34px; height: 34px; font-size: 17px; border-radius: 10px; }
+.export-pdf .kpi-strip > .kpi-card .kpi-head { gap: 9px; }
+.export-pdf .kpi-strip > .kpi-card .kpi-label { font-size: 10.5px !important; letter-spacing: .4px !important; }
+.export-pdf .kpi-strip > .kpi-card strong { font-size: 27px !important; margin: 12px 0 10px !important; }
+.export-pdf .kpi-strip > .kpi-card strong .kpi-unit { font-size: 12px; display: block; margin: 2px 0 0; }
+.export-pdf .kpi-strip > .kpi-card small { font-size: 11.5px !important; }
+.export-pdf .kpi-strip > .kpi-card #kpiBestSpoke,
+.export-pdf .kpi-strip > .kpi-card #kpiBestHub,
+.export-pdf .kpi-strip > .kpi-card #kpiBestActiveSpoke,
+.export-pdf .kpi-strip > .kpi-card #kpiBestDoctor { font-size: 20px !important; }
+.export-pdf .kpi-strip > .kpi-card #kpiSuperSpeciality { font-size: 27px !important; }
+.export-capture .kpi-strip > .kpi-card:hover { transform: none !important; }
+
+@media print {
+    .kpi-strip { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 1.5mm !important; padding: 0 !important; }
+    .kpi-strip > .kpi-card { min-height: 16mm !important; padding: 1.5mm 2mm !important; border-radius: 2.5mm !important; border-top-width: 1mm !important; box-shadow: none !important; }
+    .kpi-strip > .kpi-card .kpi-icon { width: 5mm; height: 5mm; font-size: 8pt; border-radius: 1.4mm; }
+    .kpi-strip > .kpi-card .kpi-head { gap: 1.2mm; }
+    .kpi-strip > .kpi-card .kpi-label { font-size: 4.5pt !important; }
+    .kpi-strip > .kpi-card strong { font-size: 9pt !important; margin: 1mm 0 !important; }
+    .kpi-strip > .kpi-card strong .kpi-unit { font-size: 5pt; }
+    .kpi-strip > .kpi-card small { font-size: 4.5pt !important; padding-top: .8mm !important; }
+}
+
+/* ---------- 4(i) zero-count districts: empty track, no indicator ---------- */
+.followup-bar-track:empty { box-shadow: inset 0 1px 2px rgba(15,23,42,.05); }
+
+/* ---------- 4(ii) totals sit directly beneath their own column ---------- */
+.followup-exact-grid .followup-chart-card { display: flex; flex-direction: column; }
+.followup-column-total {
+    margin-top: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 1px solid rgba(148, 163, 184, .30);
+    border-left: 4px solid var(--count-color, #f37021);
+    border-radius: 11px;
+    background: linear-gradient(135deg, #ffffff, #f4f8fc);
+    box-shadow: 0 3px 9px rgba(16, 45, 85, .07);
+}
+.followup-column-total span {
+    color: #334155;
+    font-size: 10.5px;
+    line-height: 1.3;
+    font-weight: 800;
+}
+.followup-column-total strong {
+    color: #102d55;
+    font-size: 24px;
+    line-height: 1;
+    font-weight: 950;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 3. Super Specialist title: stylish banner ---------- */
+.specialist-report {
+    border: 1px solid #0f2a5c;
+    border-radius: 14px;
+    box-shadow: 0 10px 26px rgba(16, 45, 85, .16);
+}
+.specialist-title-row {
+    position: relative;
+    gap: 16px;
+    padding: 16px 22px 18px;
+    background:
+        radial-gradient(ellipse 30% 140% at 0% 0%, rgba(255, 153, 0, .38), transparent 70%),
+        radial-gradient(ellipse 30% 140% at 100% 0%, rgba(0, 166, 81, .38), transparent 70%),
+        linear-gradient(120deg, #0b2150 0%, #14407f 52%, #0c6a78 100%);
+    border-bottom: 0;
+}
+.specialist-title-row::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #ff9933 0 33.33%, #ffffff 33.33% 66.66%, #138808 66.66% 100%);
+}
+.specialist-title-row h3 {
+    font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+    font-size: 21px;
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: .6px;
+    line-height: 1.25;
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .30);
+}
+.specialist-title-row h3::first-line { letter-spacing: .6px; }
+.specialist-title-row strong {
+    flex: 0 0 auto;
+    padding: 8px 16px;
+    font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    color: #0b2150;
+    background: linear-gradient(135deg, #ffffff, #e6f0fb);
+    border: 1.5px solid rgba(255, 255, 255, .85);
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .22);
+}
+@media (max-width: 700px) {
+    .specialist-title-row h3 { font-size: 16px; }
+}
+.export-pdf .specialist-title-row { padding: 20px 26px 22px !important; }
+.export-pdf .specialist-title-row h3 { font-size: 28px !important; }
+.export-pdf .specialist-title-row strong { font-size: 18px !important; padding: 9px 20px !important; }
+
+/* ---------- 5. Report title: kicker centred (top-to-bottom) inside the tri-colour band ---------- */
+.report-head {
+    min-height: 112px !important;
+    padding-top: 20px !important;
+    padding-bottom: 14px !important;
+}
+.report-head::before {
+    top: -14px !important;
+    height: 78px !important;
+}
+.report-head > div:not(.report-date) {
+    justify-content: flex-start !important;
+    padding-top: 10px !important;
+}
+.report-head .report-kicker {
+    line-height: 44px !important;
+    height: 44px !important;
+    display: flex;
+    align-items: center;
+}
+.report-head > .report-date { align-self: center !important; }
+.report-head h2 { margin: 14px 0 3px !important; }
+.report-head { min-height: 120px !important; }
+.kpi-strip > .kpi-card .kpi-head .kpi-label { align-self: center !important; }
+
+
+/* ==========================================================================
+   REVISION 2 — KPI section more compact; main report content larger
+   ========================================================================== */
+
+/* ---- KPI strip: smaller cards, 6 per row (same design, reduced scale) ---- */
+.kpi-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+    padding: 9px !important;
+}
+.kpi-strip > .kpi-card {
+    min-height: 92px !important;
+    padding: 9px 11px 8px !important;
+    border-top-width: 4px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 12px rgba(15, 35, 65, .11), 0 1px 2px rgba(15, 35, 65, .07) !important;
+}
+.kpi-strip > .kpi-card .kpi-head { gap: 7px; }
+.kpi-strip > .kpi-card .kpi-icon {
+    width: 27px; height: 27px; font-size: 14px; border-radius: 8px; border-width: 1px;
+}
+.kpi-strip > .kpi-card .kpi-label {
+    font-size: 8.5px !important;
+    line-height: 1.22 !important;
+    letter-spacing: .4px !important;
+}
+.kpi-strip > .kpi-card strong {
+    margin: 8px 0 6px !important;
+    font-size: 19px !important;
+    line-height: 1.1 !important;
+}
+.kpi-strip > .kpi-card strong .kpi-unit { font-size: 9px; margin-left: 3px; }
+.kpi-strip > .kpi-card small {
+    padding-top: 5px !important;
+    font-size: 9px !important;
+    line-height: 1.25 !important;
+    border-top-width: 1px !important;
+}
+#kpiBestSpoke, #kpiBestHub, #kpiBestActiveSpoke, #kpiBestDoctor { font-size: 15px !important; }
+#kpiSuperSpeciality { font-size: 19px !important; }
+.kpi-strip > .kpi-card:hover { transform: translateY(-3px) !important; }
+
+@media (max-width: 1250px) { .kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+@media (max-width: 900px)  { .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 640px)  { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+                             .kpi-strip > .kpi-card strong { font-size: 17px !important; } }
+@media (max-width: 420px)  { .kpi-strip { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* PDF export: same compact scale */
+.export-pdf .kpi-strip { gap: 10px !important; padding: 10px 14px 12px !important; }
+.export-pdf .kpi-strip > .kpi-card { min-height: 100px !important; padding: 10px 11px 9px !important; }
+.export-pdf .kpi-strip > .kpi-card .kpi-icon { width: 28px; height: 28px; font-size: 14px; }
+.export-pdf .kpi-strip > .kpi-card .kpi-label { font-size: 9.5px !important; }
+.export-pdf .kpi-strip > .kpi-card strong { font-size: 21px !important; margin: 8px 0 6px !important; }
+.export-pdf .kpi-strip > .kpi-card small { font-size: 9.5px !important; }
+.export-pdf .kpi-strip > .kpi-card strong .kpi-unit { font-size: 10px; }
+.export-pdf .kpi-strip > .kpi-card #kpiBestSpoke,
+.export-pdf .kpi-strip > .kpi-card #kpiBestHub,
+.export-pdf .kpi-strip > .kpi-card #kpiBestActiveSpoke,
+.export-pdf .kpi-strip > .kpi-card #kpiBestDoctor { font-size: 16px !important; }
+.export-pdf .kpi-strip > .kpi-card #kpiSuperSpeciality { font-size: 21px !important; }
+
+/* ---- Main report table: larger, more readable text (weights/styles unchanged) ---- */
+#reportTable thead tr.header-row-main th { font-size: 10.5px !important; }
+#reportTable thead tr:nth-child(2) th,
+#reportTable thead tr:nth-child(3) th { font-size: 12px !important; word-break: normal !important; overflow-wrap: normal !important; hyphens: manual; }
+#reportTable tbody td { font-size: 13.5px !important; }
+#reportTable tbody td:nth-child(3) { font-size: 14.5px !important; }
+#reportTable tfoot td, #reportTable .state-total-row td { font-size: 15px !important; }
+
+/* Summary / notes under the table */
+.summary-total-title, .summary-number,
+.summary-spoke-label, .summary-hub-label { font-size: 18.5px !important; }
+.note-cell { font-size: 11.5px !important; }
+.note-value { font-size: 18px !important; }
+.active-aam-note { font-size: 16px !important; }
+
+/* PDF export of the same content */
+.export-pdf #reportTable thead th { font-size: 13.5px !important; }
+.export-pdf #reportTable thead tr.header-row-main th { font-size: 15px !important; }
+.export-pdf #reportTable thead th.district-col { font-size: 15px !important; }
+.export-pdf #reportTable thead th.overall-header { font-size: 14px !important; }
+.export-pdf #reportTable tbody td { font-size: 17px !important; }
+.export-pdf #reportTable tbody td:nth-child(3) { font-size: 17px !important; }
+.export-pdf #reportTable .state-total-row td { font-size: 18.5px !important; }
+
+
+/* ==========================================================================
+   REVISION 3 — KPI text a little larger (middle size); report table untouched
+   ========================================================================== */
+.kpi-strip { gap: 11px !important; padding: 11px !important; }
+.kpi-strip > .kpi-card {
+    min-height: 112px !important;
+    padding: 12px 14px 10px !important;
+    border-radius: 14px !important;
+}
+.kpi-strip > .kpi-card .kpi-head { gap: 9px; }
+.kpi-strip > .kpi-card .kpi-icon { width: 33px; height: 33px; font-size: 17px; border-radius: 10px; }
+.kpi-strip > .kpi-card .kpi-label { font-size: 10.5px !important; letter-spacing: .45px !important; }
+.kpi-strip > .kpi-card strong { margin: 10px 0 8px !important; font-size: 24px !important; }
+.kpi-strip > .kpi-card strong .kpi-unit { font-size: 11.5px; }
+.kpi-strip > .kpi-card small { padding-top: 7px !important; font-size: 10.8px !important; }
+#kpiBestSpoke, #kpiBestHub, #kpiBestActiveSpoke, #kpiBestDoctor { font-size: 18px !important; }
+#kpiSuperSpeciality { font-size: 24px !important; }
+
+@media (max-width: 1250px) { .kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+@media (max-width: 900px)  { .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 640px)  { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 420px)  { .kpi-strip { grid-template-columns: minmax(0, 1fr) !important; } }
+
+.export-pdf .kpi-strip > .kpi-card { min-height: 112px !important; }
+.export-pdf .kpi-strip > .kpi-card .kpi-icon { width: 32px; height: 32px; font-size: 16px; }
+.export-pdf .kpi-strip > .kpi-card .kpi-label { font-size: 10.5px !important; }
+.export-pdf .kpi-strip > .kpi-card strong { font-size: 24px !important; }
+.export-pdf .kpi-strip > .kpi-card small { font-size: 10.8px !important; }
+.export-pdf .kpi-strip > .kpi-card strong .kpi-unit { font-size: 11.5px; }
+.export-pdf .kpi-strip > .kpi-card #kpiBestSpoke,
+.export-pdf .kpi-strip > .kpi-card #kpiBestHub,
+.export-pdf .kpi-strip > .kpi-card #kpiBestActiveSpoke,
+.export-pdf .kpi-strip > .kpi-card #kpiBestDoctor { font-size: 18px !important; }
+.export-pdf .kpi-strip > .kpi-card #kpiSuperSpeciality { font-size: 24px !important; }
